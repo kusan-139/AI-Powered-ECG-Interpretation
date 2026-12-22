@@ -12,7 +12,7 @@ import tempfile
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-REPO = "https://github.com/kusan-139/Automated-ECG-interpretation-using-AI-"
+REPO = "https://github.com/kusan-139/AI-Powered-ECG-Interpretation"
 SUMS = {
     "mitbih": "b61158a96d5f2ca80edfb354a9a66a6324836c390a84e1966dcee2b907d6be43",
     "ptbxl": "b7224b92b341511ec3ceb13dc6652079b2c36a06504bcb49506f157f51dc695d",

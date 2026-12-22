@@ -1,11 +1,11 @@
-# ECG research pipeline
+# AI-Powered-ECG-Interpretation
 
 ## Download the project, models and datasets
 
-Install Git and Python 3.10 or newer for the downloader. Run this single line in a new parent directory on D using PowerShell. It creates `ecg-research` and restores every data batch. The application dependencies are installed separately.
+Install Git and Python 3.10 or newer for the downloader. Run this single line in a new parent directory on D using PowerShell. It creates `AI-Powered-ECG-Interpretation` and restores every data batch. The application dependencies are installed separately.
 
 ```powershell
-git clone --no-tags --depth 1 --single-branch --branch main https://github.com/kusan-139/Automated-ECG-interpretation-using-AI-.git ecg-research; if ($LASTEXITCODE -eq 0) { Set-Location ecg-research; python -B tools/fetch_ecg_data.py }
+git clone --no-tags --depth 1 --single-branch --branch main https://github.com/kusan-139/AI-Powered-ECG-Interpretation.git AI-Powered-ECG-Interpretation; if ($LASTEXITCODE -eq 0) { Set-Location AI-Powered-ECG-Interpretation; python -B tools/fetch_ecg_data.py }
 ```
 
 Already cloned the project? From the project root run `python -B tools/fetch_ecg_data.py`. The command resumes from matching files, places both studies under `data/` and restores training manifests under `prepared/`. Use `--raw-only` to skip the derived files. The trained models and reports come with `main`. No GitHub login or Git LFS is required for a public download.

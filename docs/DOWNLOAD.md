@@ -1,6 +1,13 @@
-# Download ECG Research
+# Download AI-Powered-ECG-Interpretation
 
-Use this guide for the [public GitHub project](https://github.com/kusan-139/Automated-ECG-interpretation-using-AI-). The application runs locally after setup. People visiting an existing demonstration need only the [visitor guide](VISITOR.md).
+Use this guide for the [public GitHub project](https://github.com/kusan-139/AI-Powered-ECG-Interpretation). The application runs locally after setup. People visiting an existing demonstration need only the [visitor guide](VISITOR.md).
+
+Already have a checkout from before the rename? Run this from the checkout root to update its remote, then pull the latest downloader. Your existing datasets stay in place.
+
+```powershell
+git remote set-url origin https://github.com/kusan-139/AI-Powered-ECG-Interpretation.git
+git pull --ff-only origin main
+```
 
 ## 1. Requirements
 
@@ -10,16 +17,16 @@ Use this guide for the [public GitHub project](https://github.com/kusan-139/Auto
 
 ## 2. One command in PowerShell
 
-From the chosen parent folder run the following. Use a fresh destination called `ecg-research`.
+From the chosen parent folder run the following. Use a fresh destination called `AI-Powered-ECG-Interpretation`.
 
 ```powershell
-git clone --no-tags --depth 1 --single-branch --branch main https://github.com/kusan-139/Automated-ECG-interpretation-using-AI-.git ecg-research; if ($LASTEXITCODE -eq 0) { Set-Location ecg-research; python -B tools/fetch_ecg_data.py }
+git clone --no-tags --depth 1 --single-branch --branch main https://github.com/kusan-139/AI-Powered-ECG-Interpretation.git AI-Powered-ECG-Interpretation; if ($LASTEXITCODE -eq 0) { Set-Location AI-Powered-ECG-Interpretation; python -B tools/fetch_ecg_data.py }
 ```
 
 On macOS or Linux use the following from the destination's parent.
 
 ```sh
-git clone --no-tags --depth 1 --single-branch --branch main https://github.com/kusan-139/Automated-ECG-interpretation-using-AI-.git ecg-research && cd ecg-research && python3 -B tools/fetch_ecg_data.py
+git clone --no-tags --depth 1 --single-branch --branch main https://github.com/kusan-139/AI-Powered-ECG-Interpretation.git AI-Powered-ECG-Interpretation && cd AI-Powered-ECG-Interpretation && python3 -B tools/fetch_ecg_data.py
 ```
 
 Already downloaded `main`? Run only `python -B tools/fetch_ecg_data.py` from the project root. The same command resumes an interrupted transfer. A normal source download of `main` alone includes the code, models, reports, synthetic examples and checksum lists. The large datasets live in separate Git tags to keep the default checkout small.
@@ -29,8 +36,8 @@ Already downloaded `main`? Run only `python -B tools/fetch_ecg_data.py` from the
 1. Clone just `main` and enter the checkout.
 
 ```powershell
-git clone --no-tags --depth 1 --single-branch --branch main https://github.com/kusan-139/Automated-ECG-interpretation-using-AI-.git ecg-research
-Set-Location ecg-research
+git clone --no-tags --depth 1 --single-branch --branch main https://github.com/kusan-139/AI-Powered-ECG-Interpretation.git AI-Powered-ECG-Interpretation
+Set-Location AI-Powered-ECG-Interpretation
 ```
 
 2. Download the batches in order. You can stop between commands and resume at any number. These operations all target the same project directory.
@@ -48,7 +55,7 @@ python -B tools/fetch_ecg_data.py --batch 15
 | 1 | `ecg-data-v1-01` | MIT-BIH 1.0.0, PTB-XL 1.0.3 metadata, license and checksums |
 | 2–3 | `ecg-data-v1-02` through `03` | Native PTB-XL 100 Hz files in two directory groups |
 | 4–14 | `ecg-data-v1-04` through `14` | Native PTB-XL 500 Hz files, two record directories per batch |
-| 15 | `ecg-derived-v1` and [the derived-file release](https://github.com/kusan-139/Automated-ECG-interpretation-using-AI-/releases/tag/ecg-derived-v1) | Prepared training manifests and two historical MIT-BIH arrays |
+| 15 | `ecg-derived-v1` and [the derived-file release](https://github.com/kusan-139/AI-Powered-ECG-Interpretation/releases/tag/ecg-derived-v1) | Prepared training manifests and two historical MIT-BIH arrays |
 
 Use `python -B tools/fetch_ecg_data.py --raw-only` to obtain the two original datasets without derived files. The Git tags contain individually browsable, uncompressed source files. The four files above GitHub's regular Git size limit are separate uncompressed release assets. The downloader places each asset at its original path automatically.
 
@@ -67,7 +74,7 @@ if ($LASTEXITCODE) { throw 'Could not restore batch' }
 
 Repeat the block with `$manifest.raw[1]` through `$manifest.raw[13]`, using **`git restore --overlay`** for each successive batch to retain earlier files. For the derived tag use `$batch = $manifest.derived`, repeat the fetch and ID check, then run `git -c core.autocrlf=false restore --overlay --source=FETCH_HEAD --worktree -- data/ prepared/`. Keep the checkout on `main`. Do not switch branches to a data tag.
 
-You can also browse the [GitHub tags](https://github.com/kusan-139/Automated-ECG-interpretation-using-AI-/tags). In each tag merge the files inside its `data` directory into the checkout's `data` directory. Copy the derived tag's `prepared` tree to the project root. Avoid extra enclosing tag directories. On the [release page](https://github.com/kusan-139/Automated-ECG-interpretation-using-AI-/releases/tag/ecg-derived-v1) download the four named assets. Each double underscore in an asset name represents a directory separator. This command displays the exact source and destination mapping.
+You can also browse the [GitHub tags](https://github.com/kusan-139/AI-Powered-ECG-Interpretation/tags). In each tag merge the files inside its `data` directory into the checkout's `data` directory. Copy the derived tag's `prepared` tree to the project root. Avoid extra enclosing tag directories. On the [release page](https://github.com/kusan-139/AI-Powered-ECG-Interpretation/releases/tag/ecg-derived-v1) download the four named assets. Each double underscore in an asset name represents a directory separator. This command displays the exact source and destination mapping.
 
 ```powershell
 (Get-Content -Raw data/batches.json | ConvertFrom-Json).derived.files | Where-Object asset | Format-List asset,path,sha256
@@ -84,7 +91,7 @@ Expect **87,960 verified files** for a full restoration or **87,909** with `--ra
 ## 4. Layout and next steps
 
 ```text
-ecg-research/
+AI-Powered-ECG-Interpretation/
   data/
     ptbxl/        ptbxl_database.csv, scp_statements.csv, records100/, records500/
     mitbih/       original WFDB records, annotations and optional historical arrays
