@@ -98,7 +98,7 @@ The public gateway can further restrict all non-probe pages. Clinical responses 
 
 ## Fresh installation in a dedicated database
 
-Use PowerShell 7 in the project root. Run the README dependency setup first. Inject only the relevant values from [service.env.example](service.env.example) into each process. Keep the private schema `ecg_accounts` outside Supabase's exposed schemas. Remote PostgreSQL connections use certificate verification. Supply a trusted CA using the URI sslrootcert option when required.
+Use PowerShell 7 in the project root. Follow the [dependency setup](REFERENCE.md#run-the-dashboard-on-windows) first. Inject only the relevant values from [service.env.example](service.env.example) into each process. Keep the private schema `ecg_accounts` outside Supabase's exposed schemas. Remote PostgreSQL connections use certificate verification. Supply a trusted CA using the URI sslrootcert option when required.
 
 Use an administrative connection to the approved staging database with schema ownership and role administration privileges. The migration runner applies the numbered SQL files under a transaction lock and maintains a ledger. Use this single migration path for this release.
 
@@ -133,7 +133,7 @@ For recovery, the database administrator verifies the owner independently, revok
 
 ## Web process
 
-Use the model paths in README step 3. Supply independent random high-entropy receipt and training keys of at least 32 characters through managed secrets. Share the receipt key across all instances. Rotation expires outstanding receipts. The training key belongs only in the worker. The same protected artifact tree must be visible to both processes. Grant the web identity read access to evaluation files only. Keep snapshots, raw data and signing secrets private.
+Use the model paths in [Windows setup, step 3](REFERENCE.md#run-the-dashboard-on-windows). Supply independent random high-entropy receipt and training keys of at least 32 characters through managed secrets. Share the receipt key across all instances. Rotation expires outstanding receipts. The training key belongs only in the worker. The same protected artifact tree must be visible to both processes. Grant the web identity read access to evaluation files only. Keep snapshots, raw data and signing secrets private.
 
 ```powershell
 $py = (Resolve-Path '.venv-local/Scripts/python.exe').Path
@@ -144,7 +144,7 @@ $env:ECG_CANDIDATE_DIR = Join-Path $PWD '.runtime/candidates'
 & $py -m api.serve --port 8080
 ```
 
-The local site is at [ECG Research](http://127.0.0.1:8080). Browser POSTs use the session-bound form token, sent as X-CSRF-Token for API requests. scripts\deployment\Open-EcgSession.ps1 attaches it after sign-in. Upload CSV or the project XML schema described in README. Keep filenames, example IDs and context de-identified.
+The local site is at [ECG Research](http://127.0.0.1:8080). Browser POSTs use the session-bound form token, sent as X-CSRF-Token for API requests. scripts\deployment\Open-EcgSession.ps1 attaches it after sign-in. Upload CSV or the [project XML schema](REFERENCE.md#ecg-research-xml). Keep filenames, example IDs and context de-identified.
 
 ## Credential checks
 
@@ -223,7 +223,7 @@ $env:ECG_CANDIDATE_DIR = Join-Path $PWD '.runtime/candidates'
 & $py -m api.worker --device cuda:0
 ```
 
-Use `--once` to claim at most one job. Start an explicit batch in Training runs or enable automatic batching for the seven waveform baselines. Job identity includes the training configuration and current approval IDs and versions. Inspect blocked reasons and the [coverage requirements](../README.md#review-and-retraining). The worker takes at most 2,000 approved records per dataset and 512 MiB of source data per snapshot. Larger cohorts need a reviewed capacity change. GPU preflight and label coverage checks precede fitting. Retry an interrupted run from the dashboard. Each attempt writes a distinct directory under the job ID. Versioned manifests, raw files and fitted checkpoints are sensitive research artifacts.
+Use `--once` to claim at most one job. Start an explicit batch in Training runs or enable automatic batching for the seven waveform baselines. Job identity includes the training configuration and current approval IDs and versions. Inspect blocked reasons and the [coverage requirements](REFERENCE.md#review-and-retraining). The worker takes at most 2,000 approved records per dataset and 512 MiB of source data per snapshot. Larger cohorts need a reviewed capacity change. GPU preflight and label coverage checks precede fitting. Retry an interrupted run from the dashboard. Each attempt writes a distinct directory under the job ID. Versioned manifests, raw files and fitted checkpoints are sensitive research artifacts.
 
 Each candidate uses the existing paired waveform seed 42 PTB-XL or MIT-BIH baseline, two fine-tuning epochs, development calibration and separate test evaluation. Inspect the job report including test support, log loss and calibration before promoting. PTB-XL releases appear as an explicit ECG-only researcher choice for their exact architecture and rate. The selected metadata workflow remains separately benchmarked. MIT-BIH switches only when the serving baseline hash matches. New candidates have no verified attribution maps. Restore the frozen baseline from the job page. Release history is retained. Changes to reviewed targets and withdrawal invalidate prior dependent jobs and block serving those candidates.
 

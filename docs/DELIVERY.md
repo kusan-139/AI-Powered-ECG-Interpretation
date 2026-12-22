@@ -8,7 +8,7 @@
 | Prepared dataset, split, preprocessing and checkpoint schemas | [Schema reference](SCHEMAS.md), [dataset builder](../src/data/prepare.py), [prepared reader](../src/data/prepared.py), [signal contract](../src/data/signal_contract.py) and [checkpoint validator](../src/models/checkpoint.py) |
 | Canonical recording and patient provenance | [MIT-BIH record and file-digest catalog](../src/data/mitbih_canonical.json), [subject alias and partition logic](../src/data/partitions.py), [MIT-BIH split](../prepared/285bac06e9c8addde651688a55a9e6f9f452396e58d556b671c131a889529abb/split.json) and [verified excerpt inventory](../prepared/285bac06e9c8addde651688a55a9e6f9f452396e58d556b671c131a889529abb/excluded_sources.json) |
 | Training, calibration and frozen evaluation | [Training runner](../src/training/prepared_training.py), [loss reductions](../src/training/trainer.py), [protocol planner](../src/training/benchmark_protocol.py), [calibration and evaluation](../src/training/evaluate_benchmark.py) and [metrics](../src/training/benchmark_metrics.py) |
-| Serving, frontend and supported file formats | [API](../api/app.py), [Waitress entry point](../api/serve.py), [frontend controller](../frontend/static/js/waveform_upload.js), [CSV/XML examples](../README.md#research-upload-api) and [deployment guide](DEPLOYMENT.md) |
+| Serving, frontend and supported file formats | [API](../api/app.py), [Waitress entry point](../api/serve.py), [frontend controller](../frontend/static/js/waveform_upload.js), [CSV/XML examples](REFERENCE.md#research-upload-api) and [deployment guide](DEPLOYMENT.md) |
 | Regression and interpretation | [Python and frontend tests](../tests/), [delivery verifier](../tests/verify_delivery.py), [model card](MODEL_CARD.md) and [subgroup and external availability report](GENERALIZATION.md) |
 | Historical artifacts | [Legacy register and original checksums](../models/legacy/README.md). These results apply to the historical splits and targets. |
 
@@ -32,7 +32,7 @@ The primary run is seed 42 as specified before test scoring. Seed 43 uses the sa
 
 ## Reproduce the primary benchmark
 
-Run from the repository root in the PowerShell window where you set up the project dependencies. Use the local native WFDB releases and a fresh output directory. The prepare commands print the content-derived bundle paths. The verified workspace IDs appear above. A preparation code or dependency version change can change the ID. Use the path reported by your run. [Windows setup](../README.md#run-the-dashboard-on-windows)
+Run from the repository root in the PowerShell window where you set up the project dependencies. Use the local native WFDB releases and a fresh output directory. The prepare commands print the content-derived bundle paths. The verified workspace IDs appear above. A preparation code or dependency version change can change the ID. Use the path reported by your run. [Windows setup](REFERENCE.md#run-the-dashboard-on-windows)
 
 ```powershell
 $ptbBuild = python -m src.data.prepare ptbxl --data-dir data/ptbxl --normalization centered_mv
@@ -60,7 +60,7 @@ node tests/test_waveform_frontend.cjs
 python -m tests.verify_delivery
 ```
 
-The `freeze` stage fits temperature scaling and, for PTB-XL, per-label decision thresholds on separate validation patients. `verify` checks digests without scoring tests. `test` consumes the locked artifacts and publishes per-example evidence. Follow [the deployment commands](DEPLOYMENT.md#local-and-private-hosting) to serve the delivered primary bundles. The [input examples](../README.md#research-upload-api), [acquisition commands](../README.md#subgroups-and-acquisition-generalization) and [external manifest instructions](GENERALIZATION.md#running-an-independently-adjudicated-cohort) cover the additional entry points.
+The `freeze` stage fits temperature scaling and, for PTB-XL, per-label decision thresholds on separate validation patients. `verify` checks digests without scoring tests. `test` consumes the locked artifacts and publishes per-example evidence. Follow [the deployment commands](DEPLOYMENT.md#local-and-private-hosting) to serve the delivered primary bundles. The [input examples](REFERENCE.md#research-upload-api), [acquisition commands](REFERENCE.md#subgroups-and-acquisition-generalization) and [external manifest instructions](GENERALIZATION.md#running-an-independently-adjudicated-cohort) cover the additional entry points.
 
 The delivered locks record NumPy 2.5.4, SciPy 1.18.1, scikit-learn 1.9.1, Torch 2.15.0 and WFDB 4.3.1. The recorded runs used Python 3.14.0 with CPU Torch. Use the lock-supported versions for auditing the published artifacts. A fresh run records its own environment and produces its own lock.
 

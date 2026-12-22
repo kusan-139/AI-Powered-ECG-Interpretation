@@ -2,7 +2,7 @@
 
 ## Feedback candidates
 
-The supervised worker fine-tunes a seed 42 paired PTB-XL waveform checkpoint or the MIT-BIH beat reference. Each job records its baseline digest, signed snapshot identity, independent evaluation and candidate digest. Inspect results in the private owner dashboard. A promotion is a separate decision. Candidate attribution needs fresh development checks. The original fold-10 and beat benchmarks below describe their frozen artifact identities. The December 2026 synthetic staging runs verify software behavior only. [Evaluation procedure and minimum support](../README.md#review-and-retraining)
+The supervised worker fine-tunes a seed 42 paired PTB-XL waveform checkpoint or the MIT-BIH beat reference. Each job records its baseline digest, signed snapshot identity, independent evaluation and candidate digest. Inspect results in the private owner dashboard. A promotion is a separate decision. Candidate attribution needs fresh development checks. The original fold-10 and beat benchmarks below describe their frozen artifact identities. The December 2026 synthetic staging runs verify software behavior only. [Evaluation procedure and minimum support](REFERENCE.md#review-and-retraining)
 
 ## Selected prediction workflow
 
@@ -18,7 +18,7 @@ All seven checkpoints use seed 42, float32 and two epochs on official PTB-XL v1.
 | [ResNet1D 100 Hz](../runs/ptbxl/workflow-v1/resnet1d-100-waveform-42/report.json) | None | 86.87% | 57.47% |
 | [ResNet1D 500 Hz](../runs/ptbxl/workflow-v1/resnet1d-500-both-42/report.json) | Age, recorded sex, height, weight | 86.37% | 56.62% |
 
-Missing age, recorded sex, height and weight follow the checkpoint encoder. ResNet1D at 500 Hz accepts height and weight separately or both missing. No measurement estimator participates in these fits. Each report contains calibration, patient bootstrap intervals, subgroup support, masked-field results where applicable and development attribution checks. The input choices were requested after earlier fold-10 results were available. These evaluations describe performance on that reused cohort. External validation and a second seed for these new serving bundles remain unmeasured. [Frozen checkpoint hashes](../runs/ptbxl/workflow-v1/lock-with-optional.json) · [Training and prediction commands](../README.md#selected-ptb-xl-workflow)
+Missing age, recorded sex, height and weight follow the checkpoint encoder. ResNet1D at 500 Hz accepts height and weight separately or both missing. No measurement estimator participates in these fits. Each report contains calibration, patient bootstrap intervals, subgroup support, masked-field results where applicable and development attribution checks. The input choices were requested after earlier fold-10 results were available. These evaluations describe performance on that reused cohort. External validation and a second seed for these new serving bundles remain unmeasured. [Frozen checkpoint hashes](../runs/ptbxl/workflow-v1/lock-with-optional.json) · [Training and prediction commands](REFERENCE.md#selected-ptb-xl-workflow)
 
 ## Paired PTB-XL study
 
@@ -118,7 +118,7 @@ The [development check record](../runs/ptbxl/paired-v1/attribution.json) covers 
 
 ### Feedback status
 
-The original study used no researcher feedback. No eligible real feedback was available for a patient-disjoint evaluation at delivery. The [curation and evaluation procedure](../README.md#review-and-retraining) keeps the frozen serving references separate. Synthetic workflow checks establish software behavior only.
+The original study used no researcher feedback. No eligible real feedback was available for a patient-disjoint evaluation at delivery. The [curation and evaluation procedure](REFERENCE.md#review-and-retraining) keeps the frozen serving references separate. Synthetic workflow checks establish software behavior only.
 
 ## Historical corrected baselines
 
@@ -136,17 +136,17 @@ These models reproduce two annotation-based classification benchmarks. They supp
 | Output | Independent sigmoid scores and fitted per-label decisions. An empty decision abstains. | Softmax over beat classes, followed by fixed argmax for eligible beats. |
 | Primary bundle SHA-256 | `098ea870246f8dc27d0d61c710ab5b331b797e758c278d99573f3ffe6c017f86` | `745ccaf3f5158cb970950e4ec19475433b0b14e3bc4966b7ca1975a96525b3a3` |
 
-Inputs declare mode, source rate, lead identity and units. These bundles require native sample rate and exact length. The MIT-BIH waveform includes about 278 ms of signal after the annotation, and the serving application requires presegmented beats. The quality checks cover gross physical scale, low variation and sustained clipping. They are research guardrails, with open questions about noise and distribution shift. [Waveform and upload contract](../README.md#research-upload-api)
+Inputs declare mode, source rate, lead identity and units. These bundles require native sample rate and exact length. The MIT-BIH waveform includes about 278 ms of signal after the annotation, and the serving application requires presegmented beats. The quality checks cover gross physical scale, low variation and sustained clipping. They are research guardrails, with open questions about noise and distribution shift. [Waveform and upload contract](REFERENCE.md#research-upload-api)
 
 ## Cohorts and label semantics
 
 PTB-XL uses the public v1.0.3 ECG release and official folds 1–8 for training, 9 for development, and 10 for test. Its recorded SCP-ECG diagnostic superclasses cover conduction disturbance, hypertrophy, myocardial infarction, reference normal ECG and ST/T changes. The target keeps simultaneous mapped annotations, including present SCP codes with unknown likelihood. A zero target represents an unannotated superclass under this mapping. Records without a mapped superclass are excluded. Empty predictions and the `NORM` score alone cannot establish a normal ECG. [PTB-XL release and splits](https://physionet.org/content/ptb-xl/1.0.3/)
 
-MIT-BIH uses the 48 canonical recordings from 47 subjects, with records 201 and 202 assigned to one subject. Excerpted recordings are excluded. The source has historical ambulatory acquisition and a selected arrhythmia case mix. Eight source recordings lack the required lead pair. The labels group beat annotation symbols. `N` includes bundle branch block and escape beats, `S` groups supraventricular beats, `V` groups ventricular beats, `F` represents ventricular fusion, and `Q` includes paced, paced-fusion and unclassifiable annotations under the project map. `N` is a beat class. `Q` has reference labels. [MIT-BIH release](https://physionet.org/content/mitdb/1.0.0/) · [Complete annotation mapping](../README.md#targets-and-decisions)
+MIT-BIH uses the 48 canonical recordings from 47 subjects, with records 201 and 202 assigned to one subject. Excerpted recordings are excluded. The source has historical ambulatory acquisition and a selected arrhythmia case mix. Eight source recordings lack the required lead pair. The labels group beat annotation symbols. `N` includes bundle branch block and escape beats, `S` groups supraventricular beats, `V` groups ventricular beats, `F` represents ventricular fusion, and `Q` includes paced, paced-fusion and unclassifiable annotations under the project map. `N` is a beat class. `Q` has reference labels. [MIT-BIH release](https://physionet.org/content/mitdb/1.0.0/) · [Complete annotation mapping](REFERENCE.md#targets-and-decisions)
 
 ## Fitting and calibration
 
-Both baselines were trained from fresh initialization, using unweighted loss for up to two epochs and minimum validation loss for epoch selection. Validation patients were assigned by a fixed hash to separate selection and calibration roles, plus a threshold-fitting role used by PTB-XL. The fitted lock predated test scoring. PTB-XL seed 42 used 638 calibration patients and 638 separate decision patients. Its scalar temperature was 0.9743. Thresholds were fitted per label for maximum F1 and all five met the support requirement. MIT-BIH seed 42 used three calibration patients and fitted temperature 1.8023. Temperature scaling targets annotation likelihood on the source cohort. Scores carry no calibrated estimate of whether an individual diagnosis is correct. [Fitting and evaluation protocol](../README.md#frozen-corrected-baseline-evaluation)
+Both baselines were trained from fresh initialization, using unweighted loss for up to two epochs and minimum validation loss for epoch selection. Validation patients were assigned by a fixed hash to separate selection and calibration roles, plus a threshold-fitting role used by PTB-XL. The fitted lock predated test scoring. PTB-XL seed 42 used 638 calibration patients and 638 separate decision patients. Its scalar temperature was 0.9743. Thresholds were fitted per label for maximum F1 and all five met the support requirement. MIT-BIH seed 42 used three calibration patients and fitted temperature 1.8023. Temperature scaling targets annotation likelihood on the source cohort. Scores carry no calibrated estimate of whether an individual diagnosis is correct. [Fitting and evaluation protocol](REFERENCE.md#frozen-corrected-baseline-evaluation)
 
 ## Held-out findings
 

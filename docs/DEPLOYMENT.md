@@ -6,7 +6,7 @@ Before configuring a hosted process, follow the [release and recovery guide](PRO
 
 First provision a restricted web login, shared receipt key and private candidate directory following [Operations](OPERATIONS.md).
 
-Set up the serving environment before starting Waitress. The production entry point binds only to IPv4 loopback, disables Flask debug and traceback exposure, caps concurrent model calls, and clears untrusted forwarded headers. It loads the configured checkpoints at startup. Restart the service to change checkpoints or settings. On a single-user research computer, open the configured port on `127.0.0.1`. When a loopback host is shared with untrusted users or processes, configure authentication as well. [Windows setup](../README.md#run-the-dashboard-on-windows) · [Flask guidance on Waitress](https://flask.palletsprojects.com/en/stable/deploying/waitress/)
+Set up the serving environment before starting Waitress. The production entry point binds only to IPv4 loopback, disables Flask debug and traceback exposure, caps concurrent model calls, and clears untrusted forwarded headers. It loads the configured checkpoints at startup. Restart the service to change checkpoints or settings. On a single-user research computer, open the configured port on `127.0.0.1`. When a loopback host is shared with untrusted users or processes, configure authentication as well. [Windows setup](REFERENCE.md#run-the-dashboard-on-windows) · [Flask guidance on Waitress](https://flask.palletsprojects.com/en/stable/deploying/waitress/)
 
 ```powershell
 $env:PYTHONPATH=$null
@@ -35,7 +35,7 @@ Hosted access requires the HTTPS gateway, application session and session-bound 
 
 ## Liveness, readiness and limits
 
-The current private account and credential state controls access. Complete researcher enrollment and separate holder verification in the owner dashboard. Configure ECG_SUPABASE_DB_URL with a dedicated web login. Keep ecg_accounts outside the Supabase Data API. [Provisioning and migration](OPERATIONS.md#database-and-owner)
+The current private account and credential state controls access. Complete researcher enrollment and separate holder verification in the owner dashboard. Configure ECG_SUPABASE_DB_URL with a dedicated web login. Keep ecg_accounts outside the Supabase Data API. [Provisioning and migration](OPERATIONS.md#fresh-installation-in-a-dedicated-database)
 
 - `GET /api/live` returns HTTP 200 while the process can respond. It does not load or query checkpoints.
 - `GET /api/ready` lists runnable models and missing required models. It returns `ready` with HTTP 200 for both models, `partial` with one loaded, and `unavailable` with neither loaded. Partial readiness returns HTTP 200 only when the loaded model satisfies the required set. A missing required model yields HTTP 503. Each loaded prediction endpoint can still accept work. `/api/health` retains compatibility as an any-model probe.

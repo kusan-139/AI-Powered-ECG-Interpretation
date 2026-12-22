@@ -12,7 +12,7 @@ git pull --ff-only origin main
 ## 1. Requirements
 
 - Use a new folder with at least 6 GiB free for the checkout and downloads. Training, Python packages, backups and Docker need additional space. Choose a short path on D, such as `D:\projects`.
-- Install [Git](https://git-scm.com/downloads) and [Python](https://www.python.org/downloads/). Verify `git --version` and `python --version`. The downloader uses Python 3.10+ and the standard library. If your interpreter is named `py` or `python3`, substitute that command. The application has separate runtime requirements in the [README](../README.md).
+- Install [Git](https://git-scm.com/downloads) and [Python](https://www.python.org/downloads/). Verify `git --version` and `python --version`. The downloader uses Python 3.10+ and the standard library. If your interpreter is named `py` or `python3`, substitute that command. The application has separate runtime requirements in the [runtime instructions](REFERENCE.md#run-the-dashboard-on-windows).
 - No GitHub token, Git LFS, Supabase login, GPU or Docker daemon is needed for these downloads. Do not copy anyone else's host configuration.
 
 ## 2. One command in PowerShell
@@ -101,4 +101,4 @@ AI-Powered-ECG-Interpretation/
   examples/       synthetic upload examples
 ```
 
-For current training, use the corrected workflows in [README](../README.md). The legacy NumPy arrays reproduce the older beat extraction path. Keep them separate from benchmark protocol decisions. Prepared manifests cover historical and current recipes. Select the intended dataset ID and matching checkpoint contract. This download does not restore private databases, local sessions, patient uploads, reviewed feedback, secrets or development environments. Use your own configuration and [follow the setup guide](LAPTOP_SETUP.md). Retain [attribution and license notices](../data/NOTICES.md).
+For current training, use the corrected workflows in the [training guide](REFERENCE.md#train-and-publish). The legacy NumPy arrays reproduce the older beat extraction path. Keep them separate from benchmark protocol decisions. Prepared manifests cover historical and current recipes. Select the intended dataset ID and matching checkpoint contract. This download does not restore private databases, local sessions, patient uploads, reviewed feedback, secrets or development environments. Use your own configuration and [follow the setup guide](LAPTOP_SETUP.md). Retain [attribution and license notices](../data/NOTICES.md).
