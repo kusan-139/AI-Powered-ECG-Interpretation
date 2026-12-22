@@ -2,10 +2,10 @@
 
 <p align="center">
   <a href="#quick-start"><strong>Quick start</strong></a> &nbsp; · &nbsp;
-  <a href="#try-a-recording">Sample ECGs</a> &nbsp; · &nbsp;
+  <a href="#upload-a-sample-ecg">Sample ECGs</a> &nbsp; · &nbsp;
   <a href="#ptb-xl-benchmarks">Benchmarks</a> &nbsp; · &nbsp;
-  <a href="docs/MODEL_CARD.md">Model cards</a> &nbsp; · &nbsp;
-  <a href="docs/REFERENCE.md">Technical reference</a>
+  <a href="#download-all-datasets">Datasets</a> &nbsp; · &nbsp;
+  <a href="#documentation">Documentation</a>
 </p>
 
 Compare three neural networks on the **same 12-lead ECG**, explore which parts of a waveform influenced a score, or classify a single heartbeat. Use the benchmark page to check the evaluation report for the model you selected.
@@ -36,9 +36,9 @@ When the terminal prints **Windows loopback check passed**, open [the local dash
 
 Stopping the demo discards its temporary database. For a provisioned private host, use `.\status.ps1 -PrivateHttps` in PowerShell 7. See the [script guide](scripts/README.md) for service controls and scheduled task upgrades.
 
-## Try a recording
+## Upload a sample ECG
 
-Start with the **100 Hz PTB-XL** sample. Choose PTB-XL, select **100 Hz** and **CNN + Transformer**, upload the CSV in **mV**, and choose **Analyze ECG**. Switch to ResNet1D at the same rate to compare predictions without uploading again.
+Use a synthetic ECG to test the prediction page. Start with the **100 Hz PTB-XL** CSV below or find it in `examples/synthetic-ecg/`. Choose PTB-XL, select **100 Hz** and **CNN + Transformer**, upload the CSV in **mV**, and choose **Analyze ECG**. Switch to ResNet1D at the same rate to compare predictions without uploading again.
 
 | Synthetic file | Input | Prediction |
 | --- | --- | --- |
@@ -75,24 +75,63 @@ The 500 Hz BiLSTM defaults to ECG alone. Its context variant requires explicit r
 > [!NOTE]
 > These configurations were chosen after earlier fold-10 results were available. The table describes this reused cohort. Comparing rows with different models or inputs cannot isolate the effect of sampling rate or patient context. See the [study design and limitations](docs/MODEL_CARD.md#selected-prediction-workflow) and [frozen checkpoint identities](runs/ptbxl/workflow-v1/lock-with-optional.json).
 
-## Reproduce the research
+## Download all datasets
 
-For training or data inspection, run the downloader from the repository root with Python 3.10 or newer. It verifies checksums and resumes from matching files.
+The demo already includes trained models and synthetic ECGs. For training or data analysis, use Git and Python 3.10 or newer to download **PTB-XL and MIT-BIH** in all 15 batches.
+
+**New checkout · one PowerShell command**
+
+Run this line from a parent folder on D with at least 6 GiB free. It creates a new `AI-Powered-ECG-Interpretation` folder, then downloads and verifies the datasets. Allow additional space for Docker and training.
+
+```powershell
+git clone --no-tags --depth 1 --single-branch --branch main https://github.com/kusan-139/AI-Powered-ECG-Interpretation.git AI-Powered-ECG-Interpretation; if ($LASTEXITCODE -eq 0) { Set-Location AI-Powered-ECG-Interpretation; python -B tools/fetch_ecg_data.py }
+```
+
+**Already cloned the project or resuming an interrupted download?** Run this from the project root.
 
 ```powershell
 python -B tools/fetch_ecg_data.py
 ```
 
-Use `--raw-only` to skip derived files or follow the [manual batch instructions](docs/DOWNLOAD.md). The 15 batches restore the source data and prepared study files. Keep the [PhysioNet licenses and attribution](data/NOTICES.md) with the datasets.
+The downloader checks each file and skips matches. Batches 1–14 restore the source recordings under `data/`, and batch 15 adds prepared manifests under `prepared/` and historical arrays. Use `--raw-only` to skip batch 15 or `--verify-only` to check existing files offline. See the [manual batch instructions and macOS/Linux command](docs/DOWNLOAD.md) and [dataset licenses](data/NOTICES.md).
 
-| I want to… | Start here |
+## Documentation
+
+### Get started
+
+| Goal | Guides |
 | --- | --- |
-| Train the selected models | [GPU preflight](docs/REFERENCE.md#check-the-gpu) · [Training and release commands](docs/REFERENCE.md#train-and-publish) |
-| Inspect how results were measured | [Paired study](docs/REFERENCE.md#paired-ptb-xl-study) · [Model cards](docs/MODEL_CARD.md) · [Generalization](docs/GENERALIZATION.md) |
-| Use the prediction API | [Waveform contract](docs/REFERENCE.md#waveform-input-contract) · [API examples](docs/REFERENCE.md#research-upload-api) |
+| Use a hosted demo | [Visitor sign-in and sample uploads](docs/VISITOR.md) |
+| Run the app locally | [Laptop installation](docs/LAPTOP_SETUP.md) · [PowerShell commands](scripts/README.md) · [Docker setup](docs/DOCKER.md) |
+| Prepare the data | [Downloads and checksums](docs/DOWNLOAD.md) · [Dataset sources and licenses](data/NOTICES.md) |
+| Integrate the prediction API | [Technical reference](docs/REFERENCE.md) · [Waveform contract](docs/REFERENCE.md#waveform-input-contract) · [API examples](docs/REFERENCE.md#research-upload-api) |
+
+### Research and evaluation
+
+| Goal | Guides |
+| --- | --- |
+| Train the selected models | [GPU preflight](docs/REFERENCE.md#check-the-gpu) · [Training and release commands](docs/REFERENCE.md#train-and-publish) · [Artifact schemas](docs/SCHEMAS.md) |
+| Understand the benchmarks | [Model cards](docs/MODEL_CARD.md) · [Paired study](docs/REFERENCE.md#paired-ptb-xl-study) · [Subgroup and generalization report](docs/GENERALIZATION.md) |
+| Compare patient metadata variants | [Accuracy with and without metadata](runs/ptbxl/fusion-v2/RESULTS.md) |
 | Review labels and evaluate a candidate | [Eligibility and minimum support](docs/REFERENCE.md#review-and-retraining) · [GPU worker](docs/GPU_WORKER.md) |
-| Operate a private installation | [Accounts and backups](docs/OPERATIONS.md) · [Docker](docs/DOCKER.md) · [Private HTTPS](docs/PRIVATE_HTTPS.md) |
-| Share a demonstration | [Vercel landing page](docs/VERCEL.md) · [ngrok](docs/NGROK.md) · [Cloudflare](docs/GATEWAY.md) |
+
+### Deployment and maintenance
+
+| Goal | Guides |
+| --- | --- |
+| Manage the private installation | [Accounts, email and backups](docs/OPERATIONS.md) · [Private HTTPS](docs/PRIVATE_HTTPS.md) · [Monitoring and recovery](docs/PRIVATE_CONTINUITY.md) |
+| Share a demonstration | [Vercel landing page](docs/VERCEL.md) · [ngrok](docs/NGROK.md) · [Cloudflare Tunnel](docs/GATEWAY.md) |
+| Prepare a release | [Deployment](docs/DEPLOYMENT.md) · [Capacity tests](docs/CAPACITY.md) · [Private release checks](docs/PRIVATE_RELEASE.md) · [Production and rollback](docs/PRODUCTION.md) |
+
+<details>
+<summary><strong>Project history and archived experiments</strong></summary>
+
+- [Original implementation brief](docs/MASTER_IMPLEMENTATION_PROMPT.md)
+- [Remediation checklist](REMEDIATION.md) and [delivery summary](docs/DELIVERY.md)
+- [Research verification record](RESEARCH_CHECKLIST.md)
+- [Legacy model artifacts](models/legacy/README.md)
+
+</details>
 
 ---
 
