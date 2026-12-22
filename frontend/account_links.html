@@ -1,0 +1,12 @@
+{% if g.account %}
+{% if g.account.status=="active" %}<a href="/help">Project help</a>{% endif %}
+<span>{{ g.account.username }} · {{ {'owner':'Owner','patient':'Patient','researcher':'Researcher / Doctor'}[g.account.role] }}</span>
+<a href="/account">Account</a>
+{% if g.account.role == 'owner' %}<a href="/admin">Owner dashboard</a>{% elif g.account.role == 'researcher' %}<a href="/application">Credentials</a>{% if g.account.status=='active' %}<a href="/reviews">My reviews</a>{% endif %}{% endif %}
+<form class="account-signout" method="post" action="/signout">
+  <input type="hidden" name="csrf" value="{{ request.cookies.get('ecg_form_token','') }}">
+  <button type="submit">Sign out</button>
+</form>
+{% else %}
+<a href="/signin">Sign in</a> <a href="/register">Register</a>
+{% endif %}

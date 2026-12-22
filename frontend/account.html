@@ -1,0 +1,66 @@
+{% set login = not registering and not recovery %}
+{% set title = 'Create an account' if registering else 'Reset password' if recovery else 'Sign in' %}
+{% set path = '/register' if registering else '/forgot-password' if recovery else '/signin' %}
+{% set query = '?next=' ~ (next_page|urlencode) %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · ECG Research</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <main class="account-page container">
+    <a href="/">← ECG Research</a>
+    <h1>{{ title }}</h1>
+    {% if error %}<p class="account-message" role="alert">{{ error }}</p>{% endif %}
+    {% if login %}
+      {% if request.args.get('registered') == '1' %}<p role="status">Email verified. Sign in to open your account.</p>{% endif %}
+      {% set notices = {'submitted':'Credentials submitted. Sign in to check your application.','password':'Password updated. All devices have been signed out.', 'sessions':'Signed out on all devices.', 'linked':'Email verified. You can now sign in with your email.'} %}
+      {% if request.args.get('notice') in notices %}<p role="status">{{ notices[request.args.notice] }}</p>{% endif %}
+    {% elif sent %}
+      <p role="status">If the address is eligible, a code will arrive shortly. Check your spam folder. Only the latest code works for this step.</p>
+    {% elif not complete %}
+      <p>{{ 'Verify your email first. You’ll choose Patient or Researcher / Doctor on the next screen.' if registering else 'Use the email linked to your account. We’ll send a single-use code that expires in 15 minutes.' }}</p>
+    {% endif %}
+    <form class="account-form card" method="post" action="{{ (path if login or complete else '/email-code') ~ query }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {% if login %}
+        <label>Email or username<input name="username" autocomplete="username" required maxlength="254" value="{{ request.form.get('username','') }}"></label>
+        <label>Password<input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>
+        {% include "owner_code.html" %}
+        <button type="submit" class="btn">Sign in</button>
+      {% else %}
+        <label>Email<input type="email" name="email" autocomplete="email" required maxlength="254" value="{{ request.form.get('email','') }}"></label>
+        {% if not complete %}
+          <input type="hidden" name="purpose" value="{{ 'register' if registering else 'reset' }}">
+          <button type="submit" class="btn">Send verification code</button>
+        {% else %}
+          {% include "email_code.html" %}
+          {% if registering %}
+          <label>Username (optional)<input name="username" autocomplete="username" minlength="3" maxlength="64" pattern="[A-Za-z0-9_.\-]{3,64}" value="{{ request.form.get('username','') }}"></label>
+          <small>Choose 3–64 letters, digits, periods, underscores or hyphens. Leave blank for an assigned username.</small>
+          <label>Role<select name="role" required>
+            <option value="">Choose your role</option>
+            {% for key,label in roles.items() %}<option value="{{ key }}" {% if request.form.get('role') == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select></label>
+          {% set credential = request.form %}{% include "credential_fields.html" %}
+          <script defer src="{{ url_for('static',filename='js/credentials.js') }}"></script>
+          {% else %}
+          {% include "owner_code.html" %}
+          {% endif %}
+          {% include "new_password.html" %}
+          <button type="submit" class="btn">{{ 'Verify and register' if registering else 'Reset password and sign out all devices' }}</button>
+        {% endif %}
+      {% endif %}
+    </form>
+    {% if not login %}
+      <p>{% if complete %}<a href="{{ path ~ query }}">Request a new code</a>{% else %}<a href="{{ path ~ query }}&amp;step=complete">I already have a code</a>{% endif %}</p>
+      <p><a href="/signin{{ query }}">Back to sign in</a></p>
+    {% else %}
+      <p><a href="/forgot-password">Forgot password?</a></p>
+      <p>New to ECG Research? <a href="/register{{ query }}">Create an account</a></p>
+    {% endif %}
+  </main>
+</body></html>
+

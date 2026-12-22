@@ -1,0 +1,30 @@
+{
+  "transport": "actual loopback Waitress HTTP",
+  "browser": "157.0.8103.51",
+  "verified": [
+    {
+      "dataset": "ptbxl",
+      "format": "csv",
+      "checkpoint_sha256": "098ea870246f8dc27d0d61c710ab5b331b797e758c278d99573f3ffe6c017f86",
+      "status": "classification",
+      "verified": [
+        "http_model_load",
+        "file_upload",
+        "checkpoint_label_order",
+        "request_bound_json_download"
+      ]
+    },
+    {
+      "dataset": "mitbih",
+      "format": "xml",
+      "checkpoint_sha256": "745ccaf3f5158cb970950e4ec19475433b0b14e3bc4966b7ca1975a96525b3a3",
+      "status": "classification",
+      "verified": [
+        "http_model_load",
+        "file_upload",
+        "checkpoint_label_order",
+        "request_bound_json_download"
+      ]
+    }
+  ]
+}

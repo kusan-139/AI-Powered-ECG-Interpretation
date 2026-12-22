@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} ECG research</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/ecg-icon.png') }}" type="image/png">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/waveform_upload.css') }}">
+  <meta name="csrf-token" content="{{ request.cookies.get('ecg_form_token','') }}">
+  <script defer src="{{ url_for('static', filename='js/waveform_upload.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/research.js') }}"></script>
+</head>
+<body>
+  <header class="banner">Research use only. Do not use for medical decisions.</header>
+  {% set patient = g.account.role == 'patient' %}
+  <main class="container" id="ecg-app" data-dataset="{{ dataset }}" data-research="true" data-view="{{ 'patient' if patient else 'clinical' }}">
+    <div class="page-toolbar">
+      <nav aria-label="Dashboard"><a href="{{ url_for('serve_index') }}">← ECG Research Dashboard</a></nav>
+      <nav class="account-nav" aria-label="Account">{% include "account_links.html" %}</nav>
+    </div>
+    <h1>{{ title }} · {{ 'Patient summary' if patient else 'Clinical prediction' }}</h1>
+
+    <form id="waveform-form" method="post" action="{{ url_for('predict_ecg', dataset=dataset) }}" enctype="multipart/form-data">
+      <fieldset id="upload-fields" disabled>
+        <legend class="visually-hidden">ECG upload</legend>
+        <div class="source-row">
+          <label for="file-format">ECG Source
+            <select id="file-format" name="format">
+              <option value="csv">Research ECG (CSV)</option>
+              <option value="xml">ECG Research XML</option>
+            </select>
+          </label>
+        </div>
+        <section class="card" id="upload-card">
+          <h2>Upload ECG</h2>
+          <div class="upload-actions">
+            <label>
+              <span class="visually-hidden">Waveform file</span>
+              <input name="waveform" id="waveform-file" type="file" accept=".csv,text/csv" required aria-describedby="format-help">
+            </label>
+            <button class="btn" type="submit">Analyze ECG ({{ title }})</button>
+          </div>
+          <div class="upload-metadata">
+            <input type="hidden" name="source" value="research_export">
+            <label>Sampling rate (Hz)
+              <select name="sample_rate_hz" id="sample-rate" required>
+                {% if dataset == "ptbxl" %}<option value="100">100 Hz</option><option value="500">500 Hz</option>
+                {% else %}<option value="360">360 Hz</option>{% endif %}
+              </select>
+            </label>
+            <label>Waveform type
+              <select name="input_mode" id="input-mode" required>
+                <option value="">Select the waveform type</option>
+              </select>
+            </label>
+            <label id="unit-label">CSV voltage unit
+              <select name="unit" id="csv-unit" required>
+                <option value="">Select the unit in the file</option>
+                <option value="mV">Millivolts (mV)</option>
+                <option value="uV">Microvolts (µV)</option>
+                <option value="V">Volts (V)</option>
+              </select>
+            </label>
+            <label>Example ID
+              <input name="example_id" maxlength="128" placeholder="Non-identifying research ID" required>
+            </label>
+          </div>
+          <p id="model-status" class="note" role="status">Checking the research checkpoint…</p>
+          <p id="format-help" class="note"></p>
+          <p class="note">{% block scope %}{% endblock %}</p>
+          <noscript><p>Enable JavaScript to load the checkpoint contract and submit a waveform.</p></noscript>
+        </section>
+      </fieldset>
+    </form>
+    {% if dataset == "ptbxl" %}
+    <section class="card" id="model-tools">
+      <div class="upload-metadata">
+        {% if releases %}<label id="release-choice" hidden>Use promoted ECG-only research model<input type="checkbox" id="released" data-versions='{{ releases|tojson }}'></label>{% endif %}
+        <label>Architecture<select id="architecture">
+          <option value="transformer">CNN + Transformer</option><option value="resnet1d">ResNet1D</option>
+          <option value="bilstm">CNN + BiLSTM</option>
+        </select></label>
+        <label id="context-switch" hidden><span>Research mode · use age, recorded sex and weight</span><input type="checkbox" id="add-context"></label>
+      </div>
+      <div id="context-fields" hidden>
+        <p class="note">Optional patient details. Leave unknown measurements blank. Enter 90 for the 90+ group.</p>
+        <div class="upload-metadata">
+          <label>Age at recording<input id="age" type="number" min="0" max="120" step="any"></label>
+          <label>Recorded sex<select id="sex"><option value="">Unknown</option><option value="0">Male</option><option value="1">Female</option></select></label>
+          <label>Height (cm)<input id="height" type="number" min="1" max="500" step="any"></label>
+          <label>Weight (kg)<input id="weight" type="number" min="1" max="500" step="any"></label>
+        </div>
+        <p class="note">Analyze the ECG to compare the configured models. Blank fields use the checkpoint’s missing-value encoding.</p>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="card" id="result-waveform" aria-labelledby="waveform-heading">
+      <h2 id="waveform-heading">Waveform Preview</h2>
+      <p id="lead-indicator" class="lead-indicator" aria-live="polite">No lead selected</p>
+      <div class="plot-toolbar" aria-label="Waveform zoom">
+        <button type="button" id="zoom-in" disabled>+ Zoom In</button>
+        <button type="button" id="zoom-out" disabled>− Zoom Out</button>
+      </div>
+      <div class="waveform-display">
+        <div class="plot-frame">
+          <canvas id="waveform-plot" width="840" height="250" aria-label="Preview of the selected lead in millivolts"></canvas>
+          <p id="waveform-empty">Upload and analyze an ECG to see its waveform.</p>
+        </div>
+        <input type="range" id="waveform-scale-input" aria-label="Vertical scale" title="Vertical scale" min="-2" max="3" value="0" disabled>
+      </div>
+      <div class="time-control">
+        <input type="range" id="waveform-position" aria-label="Time position" title="Time position" min="0" max="100" value="0" disabled>
+      </div>
+      <nav class="lead-controls" aria-label="Waveform leads">
+        <button type="button" id="lead-previous" aria-label="Previous lead" disabled>◀</button>
+        <span id="lead-navigation">Use arrows to view each lead</span>
+        <button type="button" id="lead-next" aria-label="Next lead" disabled>▶</button>
+      </nav>
+      <p id="waveform-scale" class="note"></p>
+      {% if not patient %}<div id="explanation" hidden>
+        <label><input id="explain" type="checkbox"> Explain prediction</label>
+        <strong>Model attribution · research use</strong>
+        <div class="upload-metadata">
+          <label>Target label<select id="target"></select></label>
+          <label>Method<select id="method"></select></label>
+        </div>
+        <p class="note" id="map-status" role="status"></p>
+        <p class="note">Orange increases and blue decreases the raw model score. Highlights show model attribution. ST elevation and QRS duration require separate validated measurements.</p>
+      </div>{% endif %}
+    </section>
+
+    <section class="card" id="result-card" data-state="idle" aria-labelledby="result-heading">
+      <h2 id="result-heading">Prediction</h2>
+      <p id="result-status" role="status" aria-atomic="true">Awaiting an ECG upload</p>
+      <p id="result-request" class="note"></p>
+      <p id="result-details"></p>
+      <p id="result-quality" class="note"></p>
+      {% if not patient %}<div id="comparison" class="clinical-detail" hidden></div>
+      <section id="result-provenance" class="clinical-detail" hidden aria-labelledby="provenance-heading">
+        <h3 id="provenance-heading">Input and model</h3>
+        <dl id="provenance-list" class="metadata-list"></dl>
+      </section>
+      <div id="result-scores" class="clinical-detail" hidden>
+        <h3>Model scores</h3>
+        <p id="score-description" class="note"></p>
+        <table class="scores-table">
+          <thead><tr><th scope="col">Label</th><th scope="col">Score (0–1)</th><th scope="col">Decision</th></tr></thead>
+          <tbody id="scores-list"></tbody>
+        </table>
+      </div>
+      <section id="result-limitations" hidden aria-labelledby="limitations-heading">
+        <h3 id="limitations-heading">Interpretation limits</h3>
+        <ul id="limitations-list"></ul>
+      </section>
+      {% endif %}
+      <button id="print-result" class="btn" type="button" disabled hidden>Print or save PDF</button>
+      <button id="download-result" class="btn" type="button" disabled hidden>Download result JSON</button>
+    </section>
+    {% if not patient %}{% include "feedback.html" %}{% endif %}
+  </main>
+</body>
+</html>

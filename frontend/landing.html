@@ -1,0 +1,128 @@
+{% extends "project_base.html" %}
+{% from "project_benchmark.html" import benchmark %}
+{% block content %}
+<section class="hero wrap" aria-labelledby="project-title">
+  <div class="hero-copy">
+    <h1 id="project-title">ECG classification <em>for research.</em></h1>
+    <p class="introduction">Compare three ECG architectures at 100 and 500 Hz, or classify a presegmented heartbeat. Explore performance on patients held out from training.</p>
+    <div class="hero-actions">
+      <a class="try-button" href="{{ url_for('serve_index') }}">Try now <span aria-hidden="true">→</span></a>
+      <a class="hero-text-link" href="#benchmarks">View benchmark results <span aria-hidden="true">↓</span></a>
+    </div>
+    <p class="use-note">For research and education only.</p>
+  </div>
+
+  <figure class="signal-figure">
+    <p class="signal-title">ECG monitor demonstration</p>
+    <video class="hero-video" width="1920" height="1080" autoplay muted loop playsinline
+      disablepictureinpicture disableremoteplayback aria-label="ECG monitor showing a moving heart rhythm trace">
+      <source src="{{ url_for('static', filename='video/ecg-monitor-loop.mp4') }}" type="video/mp4">
+      <source src="{{ url_for('serve_hero_video') }}" type="video/mp4">
+    </video>
+    <figcaption>3-second excerpt from a development example</figcaption>
+  </figure>
+
+  <div class="hero-datasets">
+    <a href="#ptbxl-data"><strong>PTB-XL</strong><span>12-lead recording classification</span><span aria-hidden="true">↘</span></a>
+    <a href="#mitbih-data"><strong>MIT-BIH</strong><span>Individual beat classification</span><span aria-hidden="true">↘</span></a>
+  </div>
+</section>
+
+<nav class="section-nav wrap" aria-label="On this page">
+  <a href="#datasets">Datasets</a>
+  <a href="#methods">How it works</a>
+  <a href="#benchmarks">Benchmarks</a>
+  <a href="#limits">Limitations</a>
+</nav>
+
+<section id="datasets" class="section-block wrap" aria-labelledby="datasets-title">
+  <div class="section-title">
+    <h2 id="datasets-title">Datasets</h2>
+    <p>Download the exact releases used in the benchmark from PhysioNet. Follow the access, license, and citation instructions on each release page.</p>
+  </div>
+  <div class="dataset-grid">
+    <article class="dataset" id="ptbxl-data">
+      <div class="dataset-title"><h3>PTB-XL</h3><span>v1.0.3</span></div>
+      <p>The database contains 10-second, 12-lead ECGs with SCP-ECG annotations. The paired study uses native 100 Hz and 500 Hz waveforms and keeps simultaneous diagnostic superclasses.</p>
+      <p>Local preparation uses <code>ptbxl_database.csv</code>, <code>scp_statements.csv</code>, <code>SHA256SUMS.txt</code>, <code>records100</code> and <code>records500</code> inside <code>data/ptbxl</code>.</p>
+      <a class="source-link" href="https://physionet.org/content/ptb-xl/1.0.3/">Get PTB-XL on PhysioNet <span aria-hidden="true">↗</span></a>
+    </article>
+    <article class="dataset" id="mitbih-data">
+      <div class="dataset-title"><h3>MIT-BIH Arrhythmia Database</h3><span>v1.0.0</span></div>
+      <p>The release contains 48 approximately half-hour ambulatory recordings from 47 subjects, with reference beat annotations. The project uses canonical recordings and requires named MLII and V1 leads.</p>
+      <p>For local preparation, put <code>RECORDS</code> and the canonical <code>.dat</code>, <code>.hea</code>, and <code>.atr</code> files inside <code>data/mitbih</code>. The project excludes the derivative <code>x_mitdb</code> excerpts.</p>
+      <a class="source-link" href="https://physionet.org/content/mitdb/1.0.0/">Get MIT-BIH on PhysioNet <span aria-hidden="true">↗</span></a>
+    </article>
+  </div>
+</section>
+
+<section id="methods" class="methods section-block" aria-labelledby="methods-title">
+  <div class="wrap">
+    <div class="section-title">
+      <h2 id="methods-title">How it works</h2>
+      <p>The pipeline preserves source and patient identifiers in the research manifests so an example can be traced from the original waveform to the held-out report.</p>
+    </div>
+    <ol class="method-grid">
+      <li><h3>Partition by patient</h3><p>PTB-XL uses official folds 1–8 for training, 9 for development, and 10 for test. MIT-BIH uses a fixed grouped split and keeps records 201 and 202 together because they belong to the same subject.</p></li>
+      <li><h3>Prepare the signals</h3><p>Both tasks check native rate, lead names, units, sample count, and physical signal quality. PTB-XL centers each lead in millivolts. MIT-BIH applies a per-lead z-score to a 200-sample window centered on a reference beat at 360 Hz.</p></li>
+      <li><h3>Train the CNNs</h3><p>Both baselines use three 1D convolution blocks, temporal max pooling, global average pooling, and a linear output layer. PTB-XL fits five independent logits with binary cross-entropy. MIT-BIH fits five mutually exclusive beat classes with multiclass cross-entropy.</p></li>
+      <li><h3>Freeze decisions and test</h3><p>Development patients determine the selected epoch and the temperature used to scale model scores. PTB-XL fits a separate decision threshold for each sigmoid score. MIT-BIH selects the highest softmax score. Final scoring uses the held-out patients.</p></li>
+    </ol>
+    <div class="model-grid">
+      <article>
+        <h3>PTB-XL · BaselinePTBXLModel</h3>
+        <p>Input is 1,000 samples per lead. Outputs are five annotation scores for conduction disturbance (CD), hypertrophy (HYP), myocardial infarction (MI), reference normal ECG (NORM), and ST/T changes (STTC). More than one label can apply.</p>
+      </article>
+      <article>
+        <h3>MIT-BIH · MITBIHBeatModel</h3>
+        <p>Input is a single presegmented beat. The benchmark groups are N (normal and other beats grouped with it), S (supraventricular), V (ventricular), F (fusion), and Q (paced and other annotations mapped to Q). Group N describes a beat class.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="benchmarks" class="section-block wrap" aria-labelledby="benchmarks-title">
+  <div class="section-title">
+    <h2 id="benchmarks-title">Held-out benchmarks</h2>
+    <p>Frozen baseline results from two training seeds. Seed 42 was designated as primary before test scoring. Each reported accuracy uses the unit and decision rule of its own task.</p>
+  </div>
+  <article id="study-panel">
+    <h3>PTB-XL · paired native rates</h3>
+    <p>Official fold 10 on the same eligible ECGs at both sampling rates. Seed 42 is primary. The Transformer opens by default.</p>
+    <div class="study-controls">
+      <label>Checkpoint collection<select id="bench-collection"><option value="workflow">Prediction workflow</option><option value="study">Historical paired study</option></select></label>
+      <label>Architecture<select id="bench-arch"><option value="transformer">CNN + Transformer</option><option value="resnet1d">ResNet1D</option><option value="bilstm">CNN + BiLSTM</option></select></label>
+      <label>Rate<select id="bench-rate"><option value="100">100 Hz</option><option value="500">500 Hz</option></select></label>
+      <label>Input mode<select id="bench-mode"></select></label>
+      <label>Training seed<select id="bench-seed"><option>42</option><option>43</option></select></label>
+    </div>
+    <div id="evidence" aria-live="polite">Checking the selected report…</div>
+  </article>
+  <script defer src="{{ url_for('static', filename='js/benchmarks.js') }}"></script>
+  <h3>Historical CNN baselines</h3>
+  <div class="benchmark-grid">
+    {{ benchmark("ptbxl", "PTB-XL", "Official fold 10", "ECGs", benchmarks.ptbxl) }}
+    {{ benchmark("mitbih", "MIT-BIH", "Patient holdout", "beats", benchmarks.mitbih) }}
+  </div>
+  <details class="metric-guide">
+    <summary>How to read the metrics</summary>
+    <dl>
+      <dt>Accuracy</dt><dd>For PTB-XL, exact match requires the entire predicted label set to match the annotations. Per-label accuracy counts correct presence or absence decisions across all eligible label slots. For MIT-BIH, beat accuracy counts matches to the reference beat class.</dd>
+      <dt>Macro F1</dt><dd>Averages the F1 score of each label equally. F1 combines precision (how often a positive prediction is correct) and recall (how often a reference positive is detected).</dd>
+      <dt>Macro average precision</dt><dd>Averages each label’s precision–recall summary equally across labels. It evaluates the ranking of scores across decision thresholds.</dd>
+      <dt>Log loss</dt><dd>Measures the quality of the scores and penalizes confident errors. It averages binary losses per eligible label for PTB-XL and categorical losses per beat for MIT-BIH. Lower is better within the same task.</dd>
+      <dt>Macro calibration error (ECE)</dt><dd>Compares mean score with observed positives in 15 equal-width score bins for each label and averages the resulting label errors.</dd>
+    </dl>
+  </details>
+</section>
+
+<section id="limits" class="limits section-block" aria-labelledby="limits-title">
+  <div class="wrap section-title">
+    <h2 id="limits-title">What the results cover</h2>
+    <div>
+      <p>The results describe annotated examples in the two source cohorts. The MIT-BIH test set is small at the patient level, and beat accuracy reflects the dominance of class N. An empty PTB-XL decision means no label passed its threshold.</p>
+      <p>External generalization, wearable compatibility, and continuous beat detection remain unverified. Use this application for research and education.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

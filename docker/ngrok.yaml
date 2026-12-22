@@ -1,0 +1,52 @@
+# Layer over compose.yaml + docker/https.yaml. The agent is the sole ingress.
+services:
+  web:
+    ports: !reset []
+    tmpfs:
+      - /run/events:rw,nosuid,nodev,noexec,size=16m,uid=10001,gid=10001,mode=0700
+    volumes:
+      - ./docker/ngrokbridge.py:/app/ngrokbridge.py:ro
+    command: ["python", "-m", "ngrokbridge", "web"]
+  edge:
+    volumes:
+      - ./docker/ngrok.nginx:/etc/nginx/nginx.conf:ro
+  setup:
+    volumes:
+      - ./docker/ngrokbridge.py:/app/ngrokbridge.py:ro
+      - agentconf:/run/agent
+    command: ["python", "-m", "ngrokbridge", "setup"]
+  agent:
+    image: ecg-research:phase7a
+    pull_policy: never
+    network_mode: service:web
+    user: "10001:10001"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 48
+    cpus: 0.5
+    mem_limit: 256m
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=16m,mode=1777
+    volumes:
+      - ./docker/ngrokbridge.py:/app/ngrokbridge.py:ro
+      - ./.runtime/docker/ngrok/ngrok:/usr/local/bin/ngrok:ro
+      - agentconf:/run/agent:ro
+    command: ["python", "-m", "ngrokbridge", "offline"]
+    healthcheck:
+      test: ["CMD", "python", "-m", "ngrokbridge", "health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 150s
+      retries: 3
+    logging:
+      driver: local
+      options: {max-size: "1m", max-file: "2"}
+volumes:
+  agentconf:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "size=128k,uid=10001,gid=10001,mode=0700,noexec,nosuid,nodev"

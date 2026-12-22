@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PTB-XL ECG research</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <link rel="stylesheet" href="/static/css/waveform_upload.css">
+  <script defer src="/static/js/waveform_upload.js"></script>
+</head>
+<body>
+  <header class="banner">Research use only. Do not use for medical decisions.</header>
+  <main class="container" id="ecg-app" data-dataset="ptbxl">
+    <nav><a href="/">ECG Research Dashboard</a></nav>
+    <h1>PTB-XL</h1>
+    <p>Upload one complete ECG record for research multilabel scoring.</p>
+
+    <section class="card" id="upload-card">
+      <h2>Waveform upload</h2>
+      <p id="model-status" role="status">Checking the research checkpoint…</p>
+      <noscript><p>Enable JavaScript to load the checkpoint contract and submit a waveform.</p></noscript>
+      <form id="waveform-form" method="post" action="/api/predict_ecg_ptbxl" enctype="multipart/form-data">
+        <fieldset id="upload-fields" disabled>
+          <legend>Input metadata</legend>
+          <label>Source and format
+            <select id="file-format" name="format">
+              <option value="csv">Research export · CSV</option>
+              <option value="xml">Research export · ECG Research XML</option>
+            </select>
+          </label>
+          <input type="hidden" name="source" value="research_export">
+          <label>Sampling rate (Hz)
+            <input name="sample_rate_hz" id="sample-rate" type="number" min="1" step="any" required>
+          </label>
+          <label>Input mode
+            <select name="input_mode" id="input-mode" required></select>
+          </label>
+          <label id="unit-label">CSV voltage unit
+            <select name="unit" id="csv-unit" required>
+              <option value="">Select the unit in the file</option>
+              <option value="mV">Millivolts (mV)</option>
+              <option value="uV">Microvolts (µV)</option>
+              <option value="V">Volts (V)</option>
+            </select>
+          </label>
+          <label>Example ID
+            <input name="example_id" maxlength="128" placeholder="Non-identifying research ID" required>
+          </label>
+          <label>Waveform file
+            <input name="waveform" id="waveform-file" type="file" accept=".csv,text/csv" required aria-describedby="format-help">
+          </label>
+          <button class="btn" type="submit">Analyze waveform</button>
+          <p id="format-help" class="note"></p>
+        </fieldset>
+      </form>
+    </section>
+
+    <section class="card" id="result-card" data-state="idle" hidden aria-labelledby="result-heading">
+      <h2 id="result-heading">Research result</h2>
+      <p id="result-status" role="status" aria-atomic="true"></p>
+      <p id="result-request" class="note"></p>
+      <p id="result-details"></p>
+      <p id="result-quality" class="note"></p>
+      <section id="result-provenance" hidden aria-labelledby="provenance-heading">
+        <h3 id="provenance-heading">Input and model</h3>
+        <dl id="provenance-list" class="metadata-list"></dl>
+      </section>
+      <div id="result-scores" hidden>
+        <h3>Model scores</h3>
+        <p id="score-description" class="note"></p>
+        <table class="scores-table">
+          <thead><tr><th scope="col">Label</th><th scope="col">Score (0–1)</th><th scope="col">Decision</th></tr></thead>
+          <tbody id="scores-list"></tbody>
+        </table>
+      </div>
+      <div id="result-waveform" hidden>
+        <h3>Waveform preview</h3>
+        <label id="preview-lead-control">Lead <select id="preview-lead"></select></label>
+        <canvas id="waveform-plot" width="840" height="250" aria-label="Preview of the selected lead in millivolts"></canvas>
+        <p id="waveform-scale" class="note"></p>
+      </div>
+      <section id="result-limitations" hidden aria-labelledby="limitations-heading">
+        <h3 id="limitations-heading">Interpretation limits</h3>
+        <ul id="limitations-list"></ul>
+      </section>
+      <button id="print-result" class="btn" type="button" disabled hidden>Print or save PDF</button>
+      <button id="download-result" class="btn" type="button" disabled hidden>Download result JSON</button>
+    </section>
+  </main>
+</body>
+</html>

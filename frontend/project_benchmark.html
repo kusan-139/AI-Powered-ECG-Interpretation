@@ -1,0 +1,109 @@
+{% macro number(value) -%}{{ "{:,}".format(value) }}{%- endmacro %}
+{% macro percentage(value) -%}{{ "%.2f%%"|format(100 * value) }}{%- endmacro %}
+{% macro decimal(value) -%}{{ "%.3f"|format(value) }}{%- endmacro %}
+
+{% macro matrix(report, name) %}
+  {% set classification = report.metrics.classification %}
+  <div class="matrix-scroll" tabindex="0" role="region" aria-label="{{ name }} confusion counts for seed {{ report.seed }}">
+    {% if report.task == "multilabel" %}
+      <table class="matrix">
+        <caption>{{ name }} one-vs-rest confusion matrices · Seed {{ report.seed }}</caption>
+        <thead>
+          <tr><th scope="col" rowspan="2">Label</th><th scope="colgroup" colspan="2">Reference absent</th><th scope="colgroup" colspan="2">Reference present</th></tr>
+          <tr><th scope="col">Pred. absent<br><abbr title="True negatives">TN</abbr></th><th scope="col">Pred. present<br><abbr title="False positives">FP</abbr></th><th scope="col">Pred. absent<br><abbr title="False negatives">FN</abbr></th><th scope="col">Pred. present<br><abbr title="True positives">TP</abbr></th></tr>
+        </thead>
+        <tbody>
+          {% for label in report.labels %}
+            {% set c = classification.per_label[label] %}
+            <tr><th scope="row">{{ label }}</th>
+              <td class="correct">{{ number(c.tn) }}</td><td>{{ number(c.fp) }}</td>
+              <td>{{ number(c.fn) }}</td><td class="correct">{{ number(c.tp) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      {% set c = classification.confusion_matrix %}
+      <table class="matrix">
+        <caption>{{ name }} confusion matrix · Seed {{ report.seed }}</caption>
+        <thead><tr><th scope="col">Reference ↓ / Predicted →</th>
+          {% for label in c.labels %}<th scope="col">{{ label }}</th>{% endfor %}
+        </tr></thead>
+        <tbody>
+          {% for row in c.counts %}
+            {% set row_index = loop.index0 %}
+            <tr><th scope="row">{{ c.labels[row_index] }}</th>
+              {% for count in row %}
+                <td{% if row_index == loop.index0 %} class="correct"{% endif %}>{{ number(count) }}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro benchmark(dataset, name, split, unit, entries) %}
+  <article class="benchmark" id="{{ dataset }}-benchmark">
+    <header class="benchmark-header">
+      <h3>{{ name }}</h3>
+      <p>{{ split }}</p>
+    </header>
+    {% if entries %}
+      {% set primary = entries[0].report %}
+      {% set classification = primary.metrics.classification %}
+      {% set interval = primary.metrics.patient_bootstrap.intervals.macro_average_precision %}
+      {% set accuracy_label = "Exact-match accuracy" if dataset == "ptbxl" else "Beat accuracy" %}
+      <p class="benchmark-cohort">{{ number(primary.examples) }} eligible {{ unit }} · {{ number(classification.patients) }} patients · primary seed {{ primary.seed }}</p>
+      <dl class="benchmark-primary">
+        <div><dt>{{ accuracy_label }}</dt><dd>{{ percentage(classification.exact_match_accuracy) }}</dd></div>
+        <div><dt>Macro F1</dt><dd>{{ decimal(classification.macro.f1) }}</dd></div>
+        <div><dt>Macro average precision</dt><dd>{{ decimal(classification.macro.average_precision) }}</dd></div>
+      </dl>
+      <p class="benchmark-note">95% patient-bootstrap interval for macro AP: {{ decimal(interval.percentile_95[0]) }}–{{ decimal(interval.percentile_95[1]) }} ({{ interval.defined_replicates }}/{{ primary.metrics.patient_bootstrap.replicates }} replicates with all test-supported classes).</p>
+      <p class="benchmark-note">Each run used {{ number(entries[0].training_examples) }} training {{ unit }} per epoch with a batch size of {{ entries[0].batch_size }}. The selected epoch had the lowest loss on {{ number(entries[0].selection_examples) }} development {{ unit }} set aside for selection.</p>
+      {% if dataset == "ptbxl" %}
+        <p class="benchmark-note">Per-label accuracy was {{ percentage(classification.labelwise_accuracy) }}. The model issued at least one label for {{ percentage(primary.metrics.operating_policy.coverage) }} of eligible ECGs.</p>
+      {% else %}
+        <p class="benchmark-note">The training-majority baseline reached {{ percentage(primary.metrics.baseline.classification.exact_match_accuracy) }} beat accuracy. Seed {{ primary.seed }} had zero recall for S, F, and Q. After input exclusions, the model classified {{ percentage(primary.metrics.population_coverage.coverage_of_labeled) }} of mapped reference beats.</p>
+      {% endif %}
+      <div class="training-scroll" tabindex="0" role="region" aria-label="{{ name }} training and test results by seed">
+        <table class="training-table">
+          <caption>Training and test results by seed</caption>
+          <thead><tr><th scope="col">Seed</th><th scope="col">Epochs run</th><th scope="col">Selected epoch</th><th scope="col">{{ accuracy_label }}</th><th scope="col">Macro F1</th><th scope="col">Macro AP</th><th scope="col">Log loss</th><th scope="col">Macro ECE</th></tr></thead>
+          <tbody>
+            {% for entry in entries %}
+              {% set metrics = entry.report.metrics %}
+              <tr><th scope="row">{{ entry.report.seed }}</th><td>{{ entry.trained_epochs }}</td><td>{{ entry.selected_epoch }}</td>
+                <td>{{ percentage(metrics.classification.exact_match_accuracy) }}</td><td>{{ decimal(metrics.classification.macro.f1) }}</td>
+                <td>{{ decimal(metrics.classification.macro.average_precision) }}</td><td>{{ decimal(metrics.calibrated.log_loss) }}</td>
+                <td>{{ decimal(metrics.calibrated.ece_macro_classwise) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {{ matrix(primary, name) }}
+      {% if primary.task == "multilabel" %}
+        <p class="benchmark-note">Each label is counted independently. The same ECG can contribute to multiple label rows.</p>
+      {% else %}
+        <p class="benchmark-note">The diagonal gives correct counts. Read across a row to see where reference beats were assigned.</p>
+      {% endif %}
+      {% for entry in entries[1:] %}
+        <details><summary>Show seed {{ entry.report.seed }} confusion counts</summary>{{ matrix(entry.report, name) }}</details>
+      {% endfor %}
+      <details>
+        <summary>Benchmark source files</summary>
+        <p class="benchmark-note">Paths from the project folder, with <code>&lt;seed&gt;</code> set to 42 or 43.</p>
+        <ul class="artifact-list">
+          <li><code>runs/{{ dataset }}/benchmark-v1/test/seed-&lt;seed&gt;/report.json</code></li>
+          <li><code>runs/{{ dataset }}/benchmark-v1/seed-&lt;seed&gt;/history.jsonl</code></li>
+          <li><code>runs/{{ dataset }}/benchmark-v1/seed-&lt;seed&gt;/run.json</code></li>
+        </ul>
+      </details>
+    {% else %}
+      <p class="benchmark-cohort">The saved benchmark reports or training histories are missing from this checkout.</p>
+    {% endif %}
+  </article>
+{% endmacro %}

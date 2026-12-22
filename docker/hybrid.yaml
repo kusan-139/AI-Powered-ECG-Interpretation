@@ -1,0 +1,21 @@
+# Isolated test stack only. No private staging volume, production role or real queue.
+services:
+  db:
+    ports:
+      - "127.0.0.1::5432"
+      - "127.0.0.1::8443"
+    environment:
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=scram-sha-256"
+  web:
+    environment:
+      ECG_CANDIDATE_DIR: /candidates
+    volumes:
+      - type: bind
+        source: ./.runtime/tmp/${ECG_TEST_FOLDER:?}/${ECG_HYBRID_RUN:?}/candidates
+        target: /candidates
+        read_only: true
+        bind:
+          create_host_path: false
+networks:
+  test:
+    internal: false

@@ -1,0 +1,38 @@
+# Apply only over compose.yaml. The test database owns the isolated network namespace.
+services:
+  db:
+    extends:
+      file: docker/check.yaml
+      service: db
+  web:
+    ports: !reset []
+    network_mode: service:db
+    cpus: ${BENCH_CPU:?}
+    mem_limit: ${BENCH_RAM:?}m
+    memswap_limit: ${BENCH_RAM:?}m
+    depends_on:
+      db:
+        condition: service_healthy
+  driver:
+    image: ecg-research:phase7a
+    pull_policy: never
+    network_mode: service:db
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777
+    environment:
+      ECG_CHECK_PASSWORD: ${ECG_CHECK_PASSWORD:?}
+    volumes:
+      - ./runs/mitbih/benchmark-v1/fitted/seed-42/checkpoint.pth:/app/runs/mitbih/benchmark-v1/fitted/seed-42/checkpoint.pth:ro
+      - ./supabase/migrations:/app/supabase/migrations:ro
+      - ./tests:/app/tests:ro
+      - ./runs/phase6-smoke/ptbxl.csv:/fixtures/ptbxl.csv:ro
+      - ./runs/phase6-smoke/mitbih.xml:/fixtures/mitbih.xml:ro
+      - ./.runtime/ptbxl-500.csv:/fixtures/ptbxl-500.csv:ro
+    command: ["python", "-m", "tests.docker_benchmark"]
+networks:
+  test:
+    internal: true

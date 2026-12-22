@@ -1,0 +1,157 @@
+{
+  "scope": "validation_examples_api_smoke_only",
+  "requests": [
+    {
+      "request_id": "219700f359f644d297a31363552ff3d9",
+      "example_id": "ptbxl:8",
+      "status": "classification",
+      "decision": {
+        "code": "labels_selected",
+        "labels": [
+          "NORM"
+        ]
+      },
+      "lineage": {
+        "checkpoint_sha256": "7e20afe7a94472d54e476db0e9b7c55ed44a81601c507a06b6a85ad248105301",
+        "dataset": {
+          "dataset_id": "cd7689eb6bb99e9934d6b8e655d349178d27b8ddd27cf68af68abfa4761c1ab7",
+          "examples_sha256": "c64e6d98eaee2cd0a73893f4c8e3e0b99b7fd8e900c4ade4132a7e8b4ac052e8",
+          "name": "ptbxl",
+          "source_sha256": "760d1213998e2a7d8b581f3bdebc06882861015bb387bb0f14a8ec77af5fdcfc",
+          "split_sha256": "3c2974b0b7998909f9e0de84731c43a68fa829dfd7f4b303f8950ce887d11112",
+          "version": "1.0.3"
+        },
+        "example_id": "ptbxl:8",
+        "input_sha256": "242dcbd723405c1663167b37d55f8c7c71d53a5fe709e5d29bf48aa7c2e32634",
+        "model_sha256": "86d9707262a2e757b25368f1741f0d4bef57e523de7a44fadd3dbbf698bf2968",
+        "partition": "external",
+        "preprocessing": {
+          "boundary_policy": "require_exact_record",
+          "channels": [
+            "I",
+            "II",
+            "III",
+            "AVR",
+            "AVL",
+            "AVF",
+            "V1",
+            "V2",
+            "V3",
+            "V4",
+            "V5",
+            "V6"
+          ],
+          "duration_seconds": 10.0,
+          "input_mode": "record",
+          "length_policy": {
+            "crop": false,
+            "pad": false,
+            "padding_mask": false
+          },
+          "normalization": {
+            "method": "centered_mv"
+          },
+          "quality": {
+            "extreme_plateau_seconds": 0.1,
+            "maximum_abs_mv": 50.0,
+            "minimum_std_mv": 0.005,
+            "plateau_tolerance_mv": 1e-09
+          },
+          "resampling": "none_native_rate",
+          "sample_rate_hz": 100,
+          "supported_source_leads": [
+            "I",
+            "II",
+            "III",
+            "AVR",
+            "AVL",
+            "AVF",
+            "V1",
+            "V2",
+            "V3",
+            "V4",
+            "V5",
+            "V6"
+          ],
+          "units": [
+            "mV",
+            "mV",
+            "mV",
+            "mV",
+            "mV",
+            "mV",
+            "mV",
+            "mV",
+            "mV",
+            "mV",
+            "mV",
+            "mV"
+          ],
+          "version": "physical-ecg-v2",
+          "window_samples": 1000
+        },
+        "raw_input_sha256": "b0836a4740d884b77c5d061f04bf6f5feeb35f8ed45e060dd6c1d0f04dbec6c4"
+      }
+    },
+    {
+      "request_id": "e6f8781bb084495092f00746d639e397",
+      "example_id": "mitbih:101:atr:2",
+      "status": "abstention",
+      "decision": {
+        "code": "decision_policy_unavailable",
+        "labels": []
+      },
+      "lineage": {
+        "checkpoint_sha256": "960cdf94249cc2657f1fcfa13d01e2c847fc90c06aa56351c21d080f80c040fb",
+        "dataset": {
+          "dataset_id": "285bac06e9c8addde651688a55a9e6f9f452396e58d556b671c131a889529abb",
+          "examples_sha256": "152ab4bc4ae66699a665978cde707021f4f18618bb6bc70d3a40e57a943803ef",
+          "name": "mitbih",
+          "source_sha256": "aafadb630c023602735e23b876c277c87cc030b4b3f43c76e6084f5e83611d4c",
+          "split_sha256": "5c93df6597f9267115fd31fd23704a82431d738a145d99c282afeef4f735ae22",
+          "version": "1.0.0"
+        },
+        "example_id": "mitbih:101:atr:2",
+        "input_sha256": "192e91228ecd838c8fb54539551317830072f821bf8b79c3bb849451f52d7fb0",
+        "model_sha256": "734e6fd68c5c71297872a74dcf00302c9bd908b98106a266b71bc094b5c9a62c",
+        "partition": "external",
+        "preprocessing": {
+          "boundary_policy": "exclude_incomplete_window",
+          "channels": [
+            "MLII",
+            "V1"
+          ],
+          "duration_seconds": 0.5555555555555556,
+          "input_mode": "presegmented_beat",
+          "length_policy": {
+            "crop": false,
+            "pad": false,
+            "padding_mask": false
+          },
+          "normalization": {
+            "method": "per_channel_zscore"
+          },
+          "quality": {
+            "extreme_plateau_seconds": 0.1,
+            "maximum_abs_mv": 50.0,
+            "minimum_std_mv": 0.005,
+            "plateau_tolerance_mv": 1e-09
+          },
+          "resampling": "none_native_rate",
+          "sample_rate_hz": 360,
+          "supported_source_leads": [
+            "MLII",
+            "V1"
+          ],
+          "units": [
+            "mV",
+            "mV"
+          ],
+          "version": "physical-ecg-v2",
+          "window_samples": 200
+        },
+        "raw_input_sha256": "043c3aaa814e317250aa17bf23cf80ac24361e68343a0a418daf5502741d667d"
+      }
+    }
+  ]
+}

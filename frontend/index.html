@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ECG Research Dashboard</title>
+  <link rel="icon" href="/static/images/ecg-icon.png" type="image/png" />
+  <link rel="stylesheet" href="static/css/styles.css" />
+</head>
+<body>
+  <header class="banner">
+    ⚠ Research prototype only. NOT for medical or diagnostic use.
+  </header>
+
+  <main class="container dashboard">
+    <h1>ECG Research Dashboard</h1>
+    <nav class="account-nav" aria-label="Account">{% include "account_links.html" %}</nav>
+    <p>Upload a waveform that matches the configured research checkpoint’s input contract.</p>
+    <p><a class="back-link" href="/">← Project overview</a></p>
+
+    <div class="card">
+      <h2>PTB-XL</h2>
+      <p>Research classification of 10-second ECG recordings.</p>
+      <a href="ptbxl.html" class="btn">Open PTB-XL</a>
+    </div>
+
+    <div class="card">
+      <h2>MIT-BIH</h2>
+      <p>Research classification of individual ECG beats.</p>
+      <a href="mitbih.html" class="btn">Open MIT-BIH</a>
+    </div>
+
+  </main>
+</body>
+</html>

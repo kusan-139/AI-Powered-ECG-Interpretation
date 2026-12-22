@@ -1,0 +1,14 @@
+services:
+  edge:
+    network_mode: service:db
+  connector:
+    network_mode: service:db
+  driver:
+    volumes:
+      - ./docker/https_local.py:/app/https_local.py:ro
+      - ./docker/gateway.py:/app/gateway.py:ro
+      - ./.runtime/docker/cloudflared/pyjwt.whl:/app/pyjwt.whl:ro
+      - webconf:/run/webconf
+      - edgeconf:/run/edgeconf
+      - connectorconf:/run/connector
+    command: ["python", "-m", "tests.docker_gateway"]

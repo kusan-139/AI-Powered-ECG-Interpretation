@@ -1,0 +1,16 @@
+docker/laptop.sh text eol=lf
+docker/gateway.sh text eol=lf
+docker/ngrok.sh text eol=lf
+# Preserve byte identities checked by the released model protocols.
+src/study/workflow.py -text
+src/study/models.py -text
+src/study/context.py -text
+src/study/attribution.py -text
+runs/** -text
+models/** -text
+data/** -text
+examples/synthetic-ecg/*.csv -text
+*.py -text
+*.ps1 -text
+docker/** -text
+docker/*.sh text eol=lf

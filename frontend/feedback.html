@@ -1,0 +1,16 @@
+<section class="card" id="feedback" hidden>
+  <h2>Researcher feedback</h2>
+  <p id="review-original"></p>
+  <div class="upload-metadata">
+    <label>Review this result<select id="review-choice"></select></label>
+    <label>Verdict<select id="verdict"><option value="">Choose a verdict</option><option value="correct">Correct</option><option value="incorrect">Incorrect</option><option value="unsure">Unsure</option></select></label>
+  </div>
+  <div class="upload-metadata" id="review-labels"></div>
+  <div class="upload-metadata">
+    <label>De-identified subject key (optional)<input id="subject" maxlength="64" placeholder="64 hex characters" autocomplete="off"></label>
+    <label><input id="retain" type="checkbox"> I have permission to retain this de-identified ECG and context for research.</label>
+  </div>
+  <p class="note">Saving places the original file, context and review in the private research queue under your account. Unreviewed labels stay unknown.</p>
+  <button class="btn" id="save-review" type="button">Save ECG and feedback for research</button>
+  <p id="save-status" role="status"></p>
+</section>

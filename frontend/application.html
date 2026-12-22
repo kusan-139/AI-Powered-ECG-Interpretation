@@ -1,0 +1,16 @@
+{% extends "project_base.html" %}
+{% block title %}Your credentials · ECG Research{% endblock %}
+{% block content %}<section class="section-block wrap operations">
+<h1>Credential application</h1>
+<p>Account status · {{ g.account.status|replace('_',' ')|capitalize }}</p>
+<h2>{{ labels.get(credential.outcome, 'Submit your credentials') }}</h2>
+{% if correction %}<p role="status">Check and correct your {{ correction }} before resubmitting.</p>{% endif %}
+{% if g.account.status=='active' %}<p>Research access is enabled. Submit this form only if your credentials have changed.</p>
+{% else %}<p>Research access requires an official registration match followed by independent confirmation of your identity. Check this page for updates. Do not email identity documents.</p>{% endif %}
+<form method="post" class="card account-form">
+<input type="hidden" name="csrf" value="{{ request.cookies.ecg_form_token }}">
+<input type="hidden" name="revision" value="{{ credential.revision or 0 }}">
+{% include "credential_fields.html" %}
+<p>Submitting starts a new verification, pauses research access and signs you out on all devices.</p>
+<button>{{ 'Resubmit for verification' if credential else 'Submit for verification' }}</button>
+</form></section>{% endblock %}

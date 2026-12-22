@@ -1,0 +1,47 @@
+{
+  "chrome": "157.0.8103.51",
+  "transport": "Playwright route interception; rendered Flask HTML and captured Flask checkpoint responses; PTB-XL multiple-label and timing scenarios instrumented",
+  "checks": [
+    "loading",
+    "superseded response",
+    "ordered chart labels",
+    "JSON bound to result",
+    "PDF render",
+    "abstention",
+    "poor signal quality"
+  ],
+  "evidence": [
+    {
+      "dataset": "ptbxl",
+      "request_id": "487769daa31444cca557486ea4db1efa",
+      "labels": [
+        "CD",
+        "HYP",
+        "MI",
+        "NORM",
+        "STTC"
+      ],
+      "summary": "Labels selected by the checkpoint — CD, MI",
+      "initial_flask_labels": [
+        "NORM"
+      ],
+      "checkpoint_sha256": "098ea870246f8dc27d0d61c710ab5b331b797e758c278d99573f3ffe6c017f86"
+    },
+    {
+      "dataset": "mitbih",
+      "request_id": "2720e60dd2c242a3a65e34e51afe1245",
+      "labels": [
+        "N",
+        "S",
+        "V",
+        "F",
+        "Q"
+      ],
+      "summary": "Predicted beat class — N",
+      "initial_flask_labels": [
+        "N"
+      ],
+      "checkpoint_sha256": "745ccaf3f5158cb970950e4ec19475433b0b14e3bc4966b7ca1975a96525b3a3"
+    }
+  ]
+}

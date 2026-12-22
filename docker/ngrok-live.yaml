@@ -1,0 +1,3 @@
+services:
+  agent:
+    command: ["python", "-m", "ngrokbridge", "connect"]

@@ -1,0 +1,319 @@
+@import url("./theme.css");
+
+.account-page.container { max-width: 32rem; margin: clamp(2rem, 8vh, 6rem) auto; }
+.account-page h1 { margin-top: 1.2rem; }
+.account-form { display: grid; gap: .85rem; }
+.account-form label { display: grid; gap: .35rem; font-weight: 600; }
+.account-form input, .account-form select { font: inherit; width: 100%; padding: .65rem; }
+.account-form small { color: var(--muted); }
+.account-message { color: #872f27; }
+.account-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.account-signout { display: inline; }
+.account-signout button { font: inherit; color: inherit; background: transparent; cursor: pointer; padding: .35rem .65rem; border: 1px solid currentColor; }
+
+.banner {
+  background: #f2eadc;
+  color: #563d24;
+  border-block: 3px solid var(--gold);
+  border-bottom-width: 1px;
+  padding: .65rem 1rem;
+  text-align: center;
+  font-weight: 600;
+  font-size: .88rem;
+}
+
+.container {
+  max-width: 1498px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+h1, h2, h3 {
+  margin-top: 0;
+}
+
+h1, h2 { font-family: var(--serif); font-weight: 400; line-height: 1.05; }
+h1 { font-size: clamp(2.5rem, 5vw, 4.5rem); letter-spacing: -.025em; margin-bottom: 1rem; }
+h2 { font-size: clamp(1.85rem, 3vw, 2.55rem); margin-bottom: .65rem; }
+
+a { color: var(--green); text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+.back-link, .page-toolbar nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .55rem .9rem;
+  border: 1px solid #87998e;
+  background: var(--sage);
+  color: var(--green);
+  font-size: .9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.back-link:hover, .page-toolbar nav a:hover { background: var(--green); color: #fff; }
+
+/* Card styling */
+.card {
+  background: var(--surface);
+  padding: clamp(1rem, 2.6vw, 1.6rem);
+  margin-bottom: 20px;
+  border: 1px solid var(--rule);
+  border-top: 3px solid #62816d;
+}
+
+.dashboard .card { background: var(--sage); }
+.dashboard .card:last-child { border-top-color: var(--gold); background: #f2eadc; }
+.dashboard .card p { color: var(--muted); margin-block: .4rem .65rem; }
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  padding: .55rem 1.05rem;
+  border: 1px solid transparent;
+  background: var(--green);
+  color: #fff;
+  font: inherit;
+  font-size: .9rem;
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: background-color 180ms ease;
+}
+
+.btn:not(:disabled):hover { background: var(--green-hover); }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+
+/* Analyze button specific */
+#ptbxl-analyze-btn {
+  background-color: #1d63ed;
+  color: white;
+  font-family: sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+#ptbxl-analyze-btn:hover {
+  background-color: #154bbd;
+}
+
+/* Text & notes */
+.note {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+#ptbxl-prediction,
+#mitbih-prediction {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* Class legend under probability charts */
+.class-legend {
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+.class-legend ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0.25rem 0 0 0;
+}
+.class-legend li {
+  margin-bottom: 0.15rem;
+}
+
+/* File input + button row */
+.action-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 10px;
+}
+
+/* Zoom buttons (shared) */
+.zoom-btn {
+  padding: 6px 12px;
+  font-size: 14px;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+  margin-right: 8px;
+}
+
+.zoom-btn:hover {
+  background: #1e4fcf;
+}
+
+/* Chart container in flex layout */
+.chart-container {
+  flex: 1;
+  min-width: 0;    /* Important for Chart.js inside flex */
+  height: 100%;
+  position: relative;
+}
+
+/* Shared waveform viewer styles (PTB-XL & MIT-BIH) */
+.waveform-box {
+  display: flex;           /* canvas + slider side by side */
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 260px;
+  margin-top: 10px;
+}
+
+/* Header row above waveform */
+.waveform-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+/* Lead info (colored dot + text) */
+.lead-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+/* Lead color dots */
+#lead-color-dot,
+#mit-lead-color-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #1f77b4;
+  border: 1px solid #11182720;
+}
+
+/* Actual canvas size inside waveform */
+#ptbxl-waveform,
+#mitbih-waveform {
+  width: 100%;
+  height: 100%;
+}
+
+/* Zoom controls row */
+.zoom-controls {
+  margin-top: 10px;
+  margin-bottom: 6px;
+  display: flex;
+  gap: 8px;
+}
+
+/* Vertical slider (for Y pan) */
+.vertical-slider {
+  width: 24px;
+  height: 200px;
+  writing-mode: bt-lr;
+  -webkit-appearance: slider-vertical;
+}
+
+/* Horizontal slider (for X pan) */
+.horizontal-slider-row {
+  margin-top: 8px;
+  display: flex;
+  justify-content: center;
+}
+
+.horizontal-slider-row input {
+  width: 80%;
+}
+
+/* Navigation arrows row (PTB-XL bottom) */
+.waveform-nav,
+.mit-nav-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.mit-arrow-inline-text {
+  font-size: 0.95rem;
+  color: #4b5563;
+}
+
+/* Arrow buttons */
+.arrow-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: none;
+  background: #2563eb;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+}
+
+.arrow-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* (Legacy) MIT-BIH vertical pan layout (safe to keep if used elsewhere) */
+.mit-waveform-layout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.y-slider-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.75rem;
+  color: #4b5563;
+}
+
+#mit-y-offset {
+  writing-mode: bt-lr;
+  -webkit-appearance: slider-vertical;
+  width: 24px;
+  height: 180px;
+  margin-bottom: 4px;
+}
+
+
+.pdf-section {
+  margin-bottom: 25px;
+  page-break-inside: avoid;
+}
+
+.page-break {
+  page-break-before: always;
+}
+
+.highlight {
+  background: #e9ecef;
+  padding: 15px;
+  border-radius: 6px;
+}
+
+#pdf-waveform-container img,
+#pdf-probability-container img {
+  max-width: 100%;
+  display: block;
+}

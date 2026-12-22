@@ -1,0 +1,29 @@
+name: ecg-private
+services:
+  web:
+    image: ecg-research:phase7a
+    build:
+      context: .
+      dockerfile: Dockerfile
+    pull_policy: never
+    user: "10001:10001"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777
+      - /run/ecg:rw,nosuid,nodev,noexec,size=64k,uid=10001,gid=10001,mode=0700
+    ports:
+      - "127.0.0.1:8092:8080"
+    volumes:
+      - ./runs/ptbxl/workflow-v1:/app/runs/ptbxl/workflow-v1:ro
+      - ./runs/ptbxl/paired-v1:/app/runs/ptbxl/paired-v1:ro
+      - ./runs/ptbxl/benchmark-v1:/app/runs/ptbxl/benchmark-v1:ro
+      - ./runs/mitbih/benchmark-v1:/app/runs/mitbih/benchmark-v1:ro
+    logging:
+      driver: local
+      options:
+        max-size: "4m"
+        max-file: "2"

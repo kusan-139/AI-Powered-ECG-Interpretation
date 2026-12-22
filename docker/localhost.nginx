@@ -1,0 +1,62 @@
+# Only for the private loopback mapping. Do not publish at a public address.
+worker_processes 1;
+pid /tmp/nginx.pid;
+error_log /dev/stderr crit;
+events { worker_connections 128; }
+http {
+    access_log off;
+    server_tokens off;
+    client_body_temp_path /tmp/body;
+    proxy_temp_path /tmp/proxy;
+    fastcgi_temp_path /tmp/fastcgi;
+    uwsgi_temp_path /tmp/uwsgi;
+    scgi_temp_path /tmp/scgi;
+    limit_req_zone $server_name zone=local:1m rate=10r/s;
+    limit_conn_zone $server_name zone=connections:1m;
+    server {
+        listen 8443 ssl;
+        server_name localhost;
+        ssl_protocols TLSv1.2 TLSv1.3;
+        ssl_certificate /run/edgeconf/origin.crt;
+        ssl_certificate_key /run/edgeconf/origin.key;
+        if ($http_host != localhost:8443) { return 403; }
+        if ($request_method !~ ^(GET|HEAD|POST|OPTIONS)$) { return 405; }
+        if ($http_content_encoding != "") { return 415; }
+        client_max_body_size 4m;
+        client_body_buffer_size 4m;
+        client_header_timeout 10s;
+        client_body_timeout 12s;
+        send_timeout 20s;
+        keepalive_timeout 10s;
+        limit_req zone=local burst=24 nodelay;
+        limit_conn connections 28;
+        limit_conn_status 429;
+        limit_req_status 429;
+        error_page 429 = @limited;
+        add_header Cache-Control "no-store" always;
+        location @limited {
+            add_header Retry-After 5 always;
+            add_header Cache-Control "no-store" always;
+            return 429;
+        }
+        location ~* ^/api/(live|ready|health)/?$ { return 404; }
+        location / {
+            include /run/edgeconf/headers.conf;
+            proxy_set_header Host localhost:8443;
+            proxy_set_header Forwarded "";
+            proxy_set_header X-ECG-Client-IP "";
+            proxy_set_header X-Forwarded-Host "";
+            proxy_set_header X-Forwarded-Port "";
+            # One fixed TEST-NET identity for the entire local test site.
+            proxy_set_header X-Forwarded-For 192.0.2.1;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_hide_header Cache-Control;
+            proxy_connect_timeout 3s;
+            proxy_read_timeout 30s;
+            proxy_send_timeout 15s;
+            proxy_buffering off;
+            proxy_cache off;
+            proxy_pass http://127.0.0.1:8080;
+        }
+    }
+}

@@ -1,0 +1,69 @@
+# Include in http {}. Replace this TEST-NET proxy range, hostname and protected paths.
+# The managed edge must overwrite X-ECG-Client-IP, disable caching and authenticate with
+# a site-specific certificate. Restrict network ingress to its published egress ranges.
+limit_req_zone $binary_remote_addr zone=ecg_access:10m rate=5r/s;
+limit_req_zone $server_name zone=ecg_total:1m rate=60r/s;
+limit_conn_zone $binary_remote_addr zone=ecg_connections:10m;
+limit_conn_zone $server_name zone=ecg_site:1m;
+server {
+    listen 443 ssl default_server;
+    server_name research.example.org;
+    server_tokens off;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_certificate /etc/ecg/origin.crt;
+    ssl_certificate_key /etc/ecg/origin.key;
+    ssl_client_certificate /etc/ecg/edge-client-ca.crt;
+    ssl_verify_client on;
+    set_real_ip_from 192.0.2.0/24;
+    real_ip_header X-ECG-Client-IP;
+    real_ip_recursive off;
+    if ($host != research.example.org) { return 403; }
+    if ($remote_addr = $realip_remote_addr) { return 403; }
+    if ($request_method !~ ^(GET|HEAD|POST|OPTIONS)$) { return 405; }
+    if ($http_content_encoding != "") { return 415; }
+    client_max_body_size 4m;
+    client_body_buffer_size 4m;
+    client_header_timeout 10s;
+    client_body_timeout 12s;
+    send_timeout 20s;
+    keepalive_timeout 10s;
+    keepalive_requests 100;
+    limit_conn ecg_connections 8;
+    limit_conn ecg_site 28;
+    limit_req zone=ecg_access burst=15 nodelay;
+    limit_req zone=ecg_total burst=30 nodelay;
+    limit_req_status 429;
+    limit_conn_status 429;
+    error_page 429 = @throttled;
+    access_log off;
+    error_log /etc/ecg/edge-error.log crit;
+    add_header Cache-Control "no-store" always;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    location @throttled {
+        add_header Retry-After 5 always;
+        add_header Cache-Control "no-store" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        return 429;
+    }
+    location ~* ^/api/(live|ready|health)/?$ { return 404; }
+    location / {
+        # File contains only proxy_set_header X-ECG-Proxy "<64 lowercase hex chars>";
+        include /etc/ecg/proxy-secret.conf;
+        proxy_set_header Host research.example.org;
+        proxy_set_header Forwarded "";
+        proxy_set_header X-ECG-Client-IP "";
+        proxy_set_header X-Forwarded-Host "";
+        proxy_set_header X-Forwarded-Port "";
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_hide_header Strict-Transport-Security;
+        proxy_hide_header Cache-Control;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 30s;
+        proxy_send_timeout 15s;
+        proxy_request_buffering on;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_pass http://127.0.0.1:8080;
+    }
+}

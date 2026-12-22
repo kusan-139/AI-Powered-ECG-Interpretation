@@ -1,0 +1,29 @@
+# Overlay for an isolated, disposable, local demo only.
+services:
+  db:
+    image: postgres:17-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428
+    command: ["postgres", "-c", "listen_addresses=127.0.0.1"]
+    environment:
+      POSTGRES_PASSWORD: ${ECG_LAPTOP_DB_PASSWORD:?use docker/laptop.sh}
+      POSTGRES_DB: ecg_laptop
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "ecg_laptop"]
+      interval: 2s
+      timeout: 3s
+      retries: 40
+    # Only the app's port is published. Both processes share loopback.
+    ports:
+      - "127.0.0.1:18092:8080"
+  web:
+    image: ${ECG_LAPTOP_IMAGE:?use docker/laptop.sh}
+    ports: !reset []
+    network_mode: service:db
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./supabase/migrations:/app/supabase/migrations:ro
+      - ./docker/laptop.py:/app/laptop.py:ro
+      - ./examples/synthetic-ecg:/examples:ro

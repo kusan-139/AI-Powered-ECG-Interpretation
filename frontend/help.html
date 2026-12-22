@@ -1,0 +1,47 @@
+{% extends "project_base.html" %}
+{% block title %}Project help · ECG Research{% endblock %}
+{% block content %}
+<section class="wrap operations project-help">
+  <header class="guide-heading">
+    <h1>Project help</h1>
+    <span class="help-mode">{{ 'Gemini-assisted guide' if assisted else 'Local project guide' }}</span>
+  </header>
+  <p class="help-intro">Ask how to use the site, prepare an upload or read the benchmarks.</p>
+  <div class="guide-grid">
+    <article class="help-panel" aria-labelledby="ask-title">
+      <h2 id="ask-title">Ask the guide</h2>
+      <p>Keep personal information, account details and ECG results out of chat. This guide cannot give medical advice.</p>
+      {% if assisted %}<p>Gemini receives approved topic keywords and guide excerpts. We do not send your original question to Google.</p>{% endif %}
+      <div class="help-prompts" aria-label="Sample questions">
+        {% set prompts = ['Which files can I upload?', 'How many samples does PTB-XL need?', 'What is exact match accuracy?'] %}
+        {% if g.account.role=='researcher' %}{% set prompts = prompts + ['How do I submit a review?'] %}
+        {% elif g.account.role=='owner' %}{% set prompts = prompts + ['How many patients are needed for training?'] %}{% endif %}
+        {% for prompt in prompts %}<button type="button" data-prompt>{{ prompt }}</button>{% endfor %}
+      </div>
+      <div id="help-thread" role="log" aria-live="polite" aria-label="Guide answers"></div>
+      <p role="status" id="help-status"></p>
+      <form id="help-chat" action="/api/chat" method="post" autocomplete="off">
+        <input type="hidden" name="csrf" value="{{ request.cookies.ecg_form_token }}">
+        <label for="help-question">Your question</label>
+        <div class="help-entry">
+          <input id="help-question" name="question" maxlength="320" required placeholder="Ask about ECG Research…" spellcheck="false">
+          <button type="submit">Ask</button>
+        </div>
+        <button type="button" id="help-clear">Clear conversation</button>
+      </form>
+      <small>Each question stands alone. The site keeps no chat history after you leave.</small>
+    </article>
+    <aside aria-labelledby="guide-title">
+      <h2 id="guide-title">Project guide</h2>
+      {% for name,doc in documents.items() %}
+      <details class="guide-passage" id="{{ name }}">
+        <summary>{{ doc.title }}</summary>
+        <p>{{ doc.answer }}</p>
+        <a href="{{ doc.path }}">{{ doc.source }} ↗</a>
+      </details>
+      {% endfor %}
+    </aside>
+  </div>
+</section>
+<script src="{{ url_for('static',filename='js/help.js') }}" defer></script>
+{% endblock %}

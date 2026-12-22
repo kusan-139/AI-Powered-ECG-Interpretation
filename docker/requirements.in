@@ -1,0 +1,16 @@
+# Linux x86_64 / CPython 3.13. Official CPU wheel, no GPU runtime in the web image.
+torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp313-cp313-manylinux_2_28_x86_64.whl#sha256=331fa474e26e428e2e6af1143b2fdab19cee492d7d21897b8899ce1c14755662
+filelock==4.6.1
+setuptools>=84.1.0
+numpy
+pandas
+scipy
+scikit-learn
+Flask>=3.1
+google-genai==3.9.0
+psycopg[binary]>=3.2.10,<4
+waitress==3.0.2
+psutil
+wfdb==4.3.1
+tqdm
+requests

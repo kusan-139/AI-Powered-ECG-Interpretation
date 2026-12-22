@@ -1,0 +1,43 @@
+@font-face {
+  font-family: Geist;
+  src: url("../fonts/geist-latin.woff2") format("woff2");
+  font-weight: 400 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../fonts/instrument-serif-latin.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../fonts/instrument-serif-italic-latin.woff2") format("woff2");
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #f7f5ec;
+  --surface: #fffdf6;
+  --ink: #152e29;
+  --muted: #4c5c56;
+  --green: #235243;
+  --green-hover: #183d32;
+  --rule: #cad0c4;
+  --sage: #edf0e7;
+  --gold: #a97f53;
+  --signal: #d0e5a6;
+  --serif: "Instrument Serif", Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.6 Geist, system-ui, sans-serif;
+}

@@ -1,0 +1,32 @@
+{% extends "project_base.html" %}{% block content %}
+<section class="section-block wrap operations"><a href="/admin#training">← Training runs</a><h1>{{ run.config }} · {{ run.state }}</h1>
+{% if run.invalidated %}<p>Invalidated after a review change</p>{% endif %}
+<p>{{ config[0]|upper }} · {{ config[1] }} Hz · {{ config[2] }} · Waveform only · Attempt {{ run.attempts }}</p>
+<p>Created {{ run.created }} · {{ run.inputs|length }} input reviews</p>
+<p>Snapshot {{ run.snapshot or 'awaiting eligibility checks' }}</p>
+<p>Frozen checkpoint {{ run.baseline_hash or 'legacy request' }}</p>
+{% if run.checks %}{% set info = run.checks %}{% include "batch_counts.html" %}{% endif %}
+<p>{{ run.failure or '' }}</p><details><summary>Input reviews and versions</summary><pre>{{ run.inputs|tojson(indent=2) }}</pre></details>
+{% if run.report %}<h2>Frozen baseline and candidate evaluation</h2>
+<p>Candidate checkpoint {{ run.artifact }}</p>
+{% if run.report.protocol %}<p>Seed {{ run.report.protocol.seed }} · Epoch {{ run.report.selected_epoch }} of {{ run.report.protocol.epochs }} · {{ run.report.protocol.device }} · Primary metric is test log loss. Lower is better.</p>{% endif %}
+<p>Test accuracy requires {{ 'an exact match across all five labels' if config[0]=='ptbxl' else 'the correct beat class' }}. Both checkpoints use the same held-out feedback patients.</p>
+<div class="metrics"><table>
+<thead><tr><th>Checkpoint</th><th>Patients</th><th>Examples</th><th>Accuracy</th><th>Macro F1</th><th>Log loss</th><th>Brier score</th><th>Macro ECE</th></tr></thead>
+<tbody>
+{% for key,title in [('original','Frozen baseline'),('candidate','Candidate')] %}
+{% set result = run.report.results[key] %}{% set cls = result.classification %}{% set cal = result.calibration %}
+<tr><th scope="row">{{ title }}</th><td>{{ cls.patients }}</td><td>{{ cls.examples }}</td>
+<td>{{ '%.2f'|format(100*cls.exact_match_accuracy) }}%</td>
+{% for metric in [cls.macro.f1, cal.log_loss, cal.brier_score, cal.ece_macro_classwise] %}
+<td>{{ '%.4f'|format(metric) if metric is number else 'Undefined' }}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+<details><summary>Full evaluation, label support and calibration</summary><pre>{{ run.report|tojson(indent=2) }}</pre></details>
+{% if latest.job==run.id or (run.state=='ready' and not run.invalidated) %}
+<form method="post"><input type="hidden" name="csrf" value="{{ request.cookies.ecg_form_token }}">
+<input type="hidden" name="release_seq" value="{{ latest.seq }}"><input type="hidden" name="artifact" value="{{ run.artifact }}">
+<label>Reason for deployment decision<input name="reason" required maxlength="280"></label>
+{% if latest.job==run.id %}<button name="action" value="rollback">Restore frozen baseline</button>
+{% else %}<button name="action" value="promote">Promote this candidate</button>{% endif %}</form>{% endif %}{% endif %}
+</section>{% endblock %}

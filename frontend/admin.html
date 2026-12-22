@@ -1,0 +1,47 @@
+{% extends "project_base.html" %}{% block content %}
+{% set csrf = request.cookies.ecg_form_token %}
+<section class="wrap section-block operations">
+<h1>Owner dashboard</h1><nav><a href="#queue">Feedback queue</a><a href="/admin/credentials">Credential checks · {{ pending }} pending</a><a href="#training">Training runs</a></nav>
+<p>For sensitive actions, sign in with a fresh authenticator code within the last ten minutes.</p>
+{% if health %}
+<h2>Service health</h2>
+{% if health.alerts %}<p role="alert">Check {{ health.alerts|join(', ')|replace('_',' ') }}.</p>
+{% else %}<p>Service checks passed.</p>{% endif %}
+{% if health.utc %}
+<p>Last check <time datetime="{{ health.utc }}">{{ health.utc }}</time> · {{ health.requests.total|default(0) }} requests in five minutes · {{ health.requests.denied|default(0) }} denied · {{ health.requests.limited|default(0) }} rate limited · {{ health.requests.failed|default(0) }} server errors</p>
+{% if not health.backup_checked %}<p>Check backup status separately.</p>{% endif %}
+{% endif %}
+{% endif %}
+<h2 id="queue">Feedback queue</h2>
+<nav aria-label="Filter feedback"><a href="/admin">All</a>{% for name,n in counts.items() %}<a href="?status={{ name }}#queue" {% if status==name %}aria-current="page"{% endif %}>{{ name|capitalize }} · {{ n }}</a>{% endfor %}</nav>
+{% for row in rows %}<a class="op-row" href="/admin/reviews/{{ row.id }}"><strong>{{ row.submitted_name }}</strong><span>{{ row.dataset|upper }} · {{ row.rate }} Hz · {{ row.verdict }} · {{ row.created }}</span><span>{{ row.status }}{% if row.flagged and row.status!='withdrawn' %} · Requires revalidation{% endif %}</span></a>
+{% else %}<p>No feedback in this queue.</p>{% endfor %}
+{% if page %}<a href="?status={{ status }}&amp;page={{ page-1 }}#queue">Previous</a>{% endif %}{% if more %}<a href="?status={{ status }}&amp;page={{ page+1 }}#queue">Next</a>{% endif %}
+<h2 id="training">Training runs</h2>
+<p>Private worker · {% if activity %}{{ 'Recent check-in' if activity.recent else 'Check worker status' }} · {{ activity.device }} · {{ activity.seen }}
+{% if activity.job %}<a href="/admin/jobs/{{ activity.job }}">Last reported job</a>{% endif %}
+{% else %}No check-in received. Queued jobs wait for a worker.{% endif %}</p>
+<h3>Approved patients by partition</h3>
+<p>Each cell shows patients counted so far / minimum needed. The worker also verifies source integrity and checks for overlap with the official datasets before training.</p>
+{% for rate,info in coverage.items() %}
+<article class="batch-panel">
+  <h4>{{ 'MIT-BIH' if rate==360 else 'PTB-XL' }} · {{ rate }} Hz</h4>
+  {% include "batch_counts.html" %}
+  <p>{% if not info.blocked %}Initial counts and class checks passed.{% elif info.blocked.startswith('Insufficient') %}Waiting for more approved patients.{% else %}{{ info.blocked }}{% endif %}</p>
+</article>
+{% endfor %}
+<p>Waveform-only seed 42 baselines. Queuing a run does not deploy a candidate.</p>
+<form method="post" action="/admin/train"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Baseline and native rate<select name="config">{% for config in configs %}<option>{{ config }}</option>{% endfor %}</select></label><button>Queue batch or retry</button></form>
+{% for j in jobs %}<a class="op-row" href="/admin/jobs/{{ j.id }}">{{ j.config }} · {{ j.state }} {% if j.invalidated %} · Invalidated{% endif %} {{ j.failure or '' }}</a>{% endfor %}
+<h2>Release history</h2>
+{% for r in releases %}<p>{{ r.created }} · {{ r.config }} · {{ r.job or 'Frozen baseline' }} · {{ r.reason }}</p>{% else %}<p>No releases yet.</p>{% endfor %}
+<h2>Services</h2>{% for setting in settings %}<form method="post" action="/admin/settings/{{ setting.name }}">
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="enable" value="{{ 'no' if setting.enabled else 'yes' }}">
+{% if setting.name=='gemini' %}
+<h3>Gemini project help</h3>
+<p>{{ gemini_issue or ('Enabled for verified professionals and the owner.' if setting.enabled else 'Configured on this server. Local help is active until enabled.') }}</p>
+<p>Patient questions always use the local guide. <a href="/help">Open project help</a></p>
+{% endif %}
+<button {% if setting.name=='gemini' and gemini_issue and not setting.enabled %}disabled{% endif %}>{{ 'Disable' if setting.enabled else 'Enable' }} {{ 'automatic batching' if setting.name=='automatic' else 'Gemini project help' }}</button></form>{% endfor %}
+</section>{% endblock %}

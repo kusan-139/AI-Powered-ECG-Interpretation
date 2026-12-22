@@ -1,0 +1,2 @@
+-r requirements.txt
+postgresql-binaries==18.6.0

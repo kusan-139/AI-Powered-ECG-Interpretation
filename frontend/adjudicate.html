@@ -1,0 +1,39 @@
+{% extends "project_base.html" %}{% block content %}
+<section class="wrap section-block operations"><a href="/admin">← Feedback queue</a><h1>{{ r.payload.dataset|upper }} review · {{ r.status }}</h1>
+<p>{{ r.submitted_name }} · {{ r.username }} (account {{ r.author }}) · {{ r.created }}</p>
+<p>{{ 'Verified' if r.verified_at_submission else 'Unverified' }} at submission · Currently {{ 'verified' if r.verified else r.current_status }} · {{ r.payload.input.sample_rate_hz }} Hz</p>
+<h2>Training eligibility</h2>
+{% for issue in issues %}<p>{{ issue }}</p>{% else %}<p>{{ 'Approved for curation. The worker checks duplicates, lineage and benchmark overlap.' if r.status=='approved' else 'Waiting for an independent owner decision.' }}</p>{% endfor %}
+{% if related %}<h3>Related reviews</h3><p>Unresolved reviews can hold an entire recording out of training.</p>
+{% for other in related %}<a class="op-row" href="/admin/reviews/{{ other.id }}">{{ other.status }} · {{ other.id }}</a>{% endfor %}{% endif %}
+<h2>Original prediction</h2><p>{{ r.payload.model.architecture }} · {{ r.payload.model.checkpoint_sha256 }}</p>
+<p>Quality {{ r.payload.quality.status }} · Retention permission {{ r.retention }} · {{ r.payload.status }}</p>
+<pre>{{ r.payload.decision|tojson(indent=2) }}
+{{ r.payload.scores|tojson(indent=2) }}</pre>
+<details><summary>Source identity and model contract</summary><pre>{{ r.payload|tojson(indent=2) }}</pre></details>
+<h2>Submitted review</h2><pre>{{ r.submission|tojson(indent=2) }}</pre>
+<h2>Current labels · revision {{ r.version }}</h2>
+<div class="coverage-grid">{% for name in options %}<div><strong>{{ name }}</strong> · {{ r.labels.get(name,'unknown') }}</div>{% endfor %}</div>
+{% if r.status!='withdrawn' %}
+<p>Approval requires passed quality, active verification, consent, independently checked labels and de-identified lineage. Save corrections first, then inspect the updated labels before approval.</p>
+<form method="post"><input type="hidden" name="csrf" value="{{ request.cookies.ecg_form_token }}"><input type="hidden" name="version" value="{{ r.version }}">
+<details><summary>Correct labels</summary>
+{% for name,choices in options.items() %}<label>{{ name }}<select name="target_{{ name }}"><option value="">Unreviewed</option>
+{% for value in choices %}<option value="{{ value }}" {% if r.labels.get(name)==value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>{% endfor %}
+<label>Private reason for correction<input name="reason" maxlength="280" required></label>
+<button name="action" value="correct">Save correction for review</button></details></form>
+{% if r.status not in ('approved','rejected') or r.flagged %}
+<form class="batch-panel" method="post"><input type="hidden" name="csrf" value="{{ request.cookies.ecg_form_token }}"><input type="hidden" name="version" value="{{ r.version }}">
+<h3>Approve current saved labels</h3>
+<label>Subject SHA-256<input name="subject" value="{{ r.subject or '' }}"></label>
+<label>Recording SHA-256 across rates<input name="recording" value="{{ r.recording or '' }}"></label>
+<label><input type="checkbox" name="independent" required value="yes"> I independently verified the labels, subject and recording and checked for official benchmark overlap.</label>
+{% if r.flagged %}<label><input type="checkbox" name="revalidate" value="yes"> I revalidated this contributor and review.</label>{% endif %}
+<label>Private reason for approval<input name="reason" maxlength="280" required></label>
+<button name="action" value="approve">Approve displayed labels</button></form>{% endif %}
+<form method="post"><input type="hidden" name="csrf" value="{{ request.cookies.ecg_form_token }}"><input type="hidden" name="version" value="{{ r.version }}">
+<label>Private reason for change<input name="reason" maxlength="280" required></label>
+<button name="action" value="reject">Reject</button>
+<button name="action" value="uncertain">Mark uncertain</button><button name="action" value="withdraw">Withdraw</button></form>{% endif %}
+<h2>History</h2>{% for item in history %}<p>{{ item.created }} · Account {{ item.actor }} · {{ item.action }}</p><pre>{{ item.details|tojson(indent=2) }}</pre>{% endfor %}
+</section>{% endblock %}

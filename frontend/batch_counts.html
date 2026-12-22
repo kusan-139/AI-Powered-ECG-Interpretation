@@ -1,0 +1,8 @@
+{% if info.minimum %}
+<dl class="coverage-grid">
+{% for part in ['train','selection','calibration','decision','test'] if info.minimum[part] %}
+<div><dt>{{ part|capitalize }}</dt><dd>{{ info.patients[part] }} / {{ info.minimum[part] }}</dd></div>
+{% endfor %}
+</dl>
+{% endif %}
+{% for reason,n in (info.exclusions or {}).items() %}<p>Quarantined recording groups · {{ reason }} · {{ n }}</p>{% endfor %}

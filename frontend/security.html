@@ -1,0 +1,42 @@
+{% extends "project_base.html" %}
+{% block title %}Account security · ECG Research{% endblock %}
+{% block content %}
+<section class="section-block wrap operations">
+  <h1>Account security</h1>
+  <p>Signed in as <strong>{{ g.account.username }}</strong></p>
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+  {% if email %}<p>Sign-in email · {{ email }}</p>
+  {% elif g.account.role != 'owner' %}
+    <h2>Link an email</h2>
+    <p>Verify your email to enable password recovery.</p>
+    {% if sent %}<p role="status">If eligible, your address will receive a verification code shortly.</p>{% endif %}
+    <form class="card account-form" method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Email<input type="email" name="email" autocomplete="email" required maxlength="254" value="{{ request.form.get('email','') }}"></label>
+      {% if sent or request.form.get('action')=='link' or request.args.get('step')=='link' %}
+        {% include "email_code.html" %}
+        <label>Current password<input type="password" name="current_password" autocomplete="current-password" required maxlength="128"></label>
+        <button name="action" value="link">Verify email and sign out all devices</button>
+        <a href="/account">Request a new code</a>
+      {% else %}
+        <button name="action" value="send-link">Send verification code</button>
+        <a href="/account?step=link">I already have a code</a>
+      {% endif %}
+    </form>
+  {% endif %}
+  <h2>Change password</h2>
+  <form method="post" class="card account-form">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="action" value="password">
+    <label>Current password<input type="password" name="current_password" autocomplete="current-password" required maxlength="128"></label>
+    {% include "new_password.html" %}
+    {% if g.account.role=='owner' %}{% include "owner_code.html" %}{% endif %}
+    <button>Change password and sign out all devices</button>
+  </form>
+  <h2>Sessions</h2>
+  <form method="post" class="card account-form">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button name="action" value="signout-all">Sign out on all devices</button>
+  </form>
+</section>
+{% endblock %}

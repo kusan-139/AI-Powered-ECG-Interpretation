@@ -1,0 +1,10 @@
+{% extends "project_base.html" %}{% block content %}<section class="section-block wrap operations"><h1>My reviews</h1>
+<p>Approval allows a review to enter eligibility checks. Training also requires sufficient patient and class coverage.</p>
+{% for r in rows %}<article class="batch-panel"><h2>{{ r.dataset|upper }} · {{ r.rate }} Hz · {{ r.architecture }}</h2>
+<p>{{ r.created }} · Your verdict was {{ r.verdict }} · <strong>{{ r.status|capitalize }}</strong></p>
+<p>Prediction {{ r.request_id }}</p>
+<p>Current labels{% for name,value in r.labels.items() %} · {{ name }} {{ value }}{% else %} · None reviewed{% endfor %}</p>
+<a href="/api/reviews/{{ r.id }}">View original result and submission (JSON)</a>
+{% if r.status!='withdrawn' %}<form method="post" action="/reviews/{{ r.id }}/withdraw"><input type="hidden" name="csrf" value="{{ request.cookies.ecg_form_token }}"><button>Withdraw review</button></form>{% endif %}</article>
+{% else %}<p>No saved reviews.</p>{% endfor %}
+{% if page %}<a href="?page={{ page-1 }}">Previous</a>{% endif %}{% if more %}<a href="?page={{ page+1 }}">Next</a>{% endif %}</section>{% endblock %}

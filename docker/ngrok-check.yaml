@@ -1,0 +1,14 @@
+services:
+  edge:
+    network_mode: service:db
+  agent:
+    network_mode: service:db
+  driver:
+    volumes:
+      - ./docker/https_local.py:/app/https_local.py:ro
+      - ./docker/ngrokbridge.py:/app/ngrokbridge.py:ro
+      - ./vercel-link/index.html:/app/landing.html:ro
+      - webconf:/run/webconf
+      - edgeconf:/run/edgeconf
+      - agentconf:/run/agent
+    command: ["python", "-m", "tests.docker_ngrok"]

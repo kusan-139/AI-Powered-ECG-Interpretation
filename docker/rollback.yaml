@@ -1,0 +1,8 @@
+# Only on top of benchmark.yaml, https.yaml and https-check.yaml.
+services:
+  web:
+    image: ${ECG_DRILL_IMAGE:?}
+    pull_policy: never
+  driver:
+    image: ecg-research:phase7f
+    command: ["python", "-m", "tests.docker_rollback", "${ECG_DRILL_STEP:?}"]

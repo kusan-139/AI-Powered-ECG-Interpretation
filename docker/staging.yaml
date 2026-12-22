@@ -1,0 +1,18 @@
+# Existing private candidate store. Only the Windows worker can publish new files.
+services:
+  web:
+    environment:
+      ECG_CANDIDATE_DIR: /candidates
+    volumes:
+      - type: bind
+        source: ./.runtime/accounts/supabase-prod-ca-2021.crt
+        target: /run/supabase.crt
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./.runtime/staging/candidates
+        target: /candidates
+        read_only: true
+        bind:
+          create_host_path: false

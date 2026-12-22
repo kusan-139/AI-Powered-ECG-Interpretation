@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{% block description %}An ECG classification research project using PTB-XL recordings and MIT-BIH beats.{% endblock %}">
+  <title>{% block title %}ECG Research · PTB-XL and MIT-BIH{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/ecg-icon.png') }}" type="image/png">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/operations.css') }}">
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="wordmark" href="{{ url_for('serve_landing') }}">ECG Research</a>
+    <nav aria-label="Main navigation">
+      <a href="{{ url_for('serve_landing') }}"{% if request.endpoint == 'serve_landing' %} aria-current="page"{% endif %}>Project</a>
+      <a href="{{ url_for('serve_features') }}"{% if request.endpoint == 'serve_features' %} aria-current="page"{% endif %}>Features</a>
+      {% if not g.account or (g.account.role!='owner' and g.account.status=='active') %}
+      <a class="dashboard-link" href="{{ url_for('serve_index') }}">Dashboard <span aria-hidden="true">→</span></a>
+      {% endif %}
+      {% include "account_links.html" %}
+    </nav>
+  </header>
+
+  <main id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer wrap">
+    <p>Built by <strong>Kusan Chakraborty</strong></p>
+    <a href="https://github.com/kusan-139">GitHub / kusan-139 <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>

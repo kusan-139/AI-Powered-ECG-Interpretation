@@ -1,0 +1,11 @@
+# Only the disposable gateway port is published. PostgreSQL stays internal.
+services:
+  db:
+    ports: ["127.0.0.1:18443:8443"]
+  driver:
+    command: ["python", "-m", "tests.latency_fixture"]
+networks:
+  # The internal-only test network cannot publish a Windows loopback mapping.
+  test:
+    internal: false
+    driver: bridge

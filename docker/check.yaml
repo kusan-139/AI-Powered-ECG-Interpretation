@@ -1,0 +1,33 @@
+# Run with compose.yaml and a disposable project name. No published ports.
+services:
+  db:
+    image: postgres:17-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428
+    environment:
+      POSTGRES_PASSWORD: ${ECG_CHECK_PASSWORD:?temporary password required}
+      POSTGRES_DB: ecg_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    networks: [test]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "ecg_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  web:
+    ports: !reset []
+    network_mode: service:db
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ECG_CHECK_PASSWORD: ${ECG_CHECK_PASSWORD:?temporary password required}
+    volumes:
+      - ./supabase/migrations:/app/supabase/migrations:ro
+      - ./tests:/app/tests:ro
+      - ./runs/phase6-smoke/ptbxl.csv:/fixtures/ptbxl.csv:ro
+      - ./runs/phase6-smoke/mitbih.xml:/fixtures/mitbih.xml:ro
+      - ./.runtime/ptbxl-500.csv:/fixtures/ptbxl-500.csv:ro
+    command: ["python", "-m", "tests.docker_smoke"]
+networks:
+  test:
+    internal: true

@@ -1,0 +1,133 @@
+ECG Classification (PTB-XL & MIT-BIH) - Interview Questions & Answers
+
+Research interview notes. See REMEDIATION.md for the verified implementation and evaluation status.
+The original checkpoints and reports in models/legacy/ are historical.
+
+--------------------------------------------------------------------------------
+1. Basic Level (Fundamentals & Project Structure)
+--------------------------------------------------------------------------------
+
+Q1: What are the key differences between the PTB-XL and MIT-BIH datasets?
+Expected Answer: MIT-BIH is primarily used for arrhythmia classification on single/two-lead continuous ECGs, often focused on individual heartbeat segmentation. PTB-XL is a much larger dataset of 12-lead ECGs, typically 10 seconds long, used for broader diagnostic classifications (e.g., myocardial infarction, hypertrophy).
+
+Follow-up: How does the difference in lead count (2 vs 12) affect the input shape of your neural network?
+Expected Answer: The lead count directly maps to the channels dimension of the input tensor. In PyTorch, both nn.Conv1d and nn.LSTM expect input in the shape (Batch_Size, Channels, Sequence_Length).
+- MIT-BIH (2-lead): Input shape is (32, 2, 300) where 2 is the number of leads and 300 is samples per heartbeat. The first nn.Conv1d layer must have in_channels=2.
+- PTB-XL (12-lead): Input shape is (32, 12, 5000) where 12 is the number of leads and 5000 is samples for 10 seconds of recording. The first nn.Conv1d layer must have in_channels=12.
+Three Key Impacts:
+1. Model Parameters Increase - More input channels means more learnable weights in the first convolutional layer. A filter of size (out_channels=32, in_channels=12, kernel_size=5) has 6x more parameters than (32, 2, 5).
+2. Richer Spatial Learning - With 12 leads, each convolutional filter simultaneously learns how the same cardiac event (e.g., ventricular depolarization) manifests across all 12 physical angles around the heart. With only 2 leads, the model has a much narrower spatial view.
+3. Model Incompatibility - You cannot feed a 1-lead Apple Watch ECG into the 12-lead PTB-XL model. The matrix dimensions will crash at the very first layer. The system must detect this mismatch during input validation and route the data to the correct model.
+
+Q2: Why did you choose PyTorch for building the deep learning models instead of TensorFlow/Keras?
+Expected Answer: PyTorch provides a dynamic computational graph, ease of debugging, a native Python feel, and a strong research ecosystem, particularly for time-series and sequential data.
+
+Q3: Explain the architecture of your application.
+Expected Answer: The Flask app serves the HTML and JavaScript interface and exposes research prediction routes. Prediction is currently unavailable pending compatible retrained checkpoints.
+
+Q4: How does your system handle different input formats like CSV, XML, and JSON?
+Expected Answer: A research input contract must specify sample rate, units, named leads, duration, and shape. The historical parser accepted flexible inputs without verifying these properties. No wearable format is currently supported.
+
+--------------------------------------------------------------------------------
+2. Intermediate Level (Architecture & Preprocessing)
+--------------------------------------------------------------------------------
+
+Q5: You mentioned using both CNNs and BiLSTMs. Why combine or compare these two architectures for ECG data?
+Expected Answer: CNNs are excellent for local feature extraction (finding specific waveform shapes like QRS complexes or P-waves). BiLSTMs are sequential models that excel at capturing long-term temporal dependencies (the rhythm and sequence of heartbeats over time). Finding a balance or combination leverages both spatial and temporal context.
+
+Q6: ECG signals are highly susceptible to noise (baseline wander, muscle artifacts, powerline interference). How did you, or how would you, preprocess the raw signals?
+Expected Answer: Through digital filtering: High-pass filters (to remove baseline wander), Low-pass filters (to remove high-frequency muscle noise), and Notch filters (to remove 50Hz/60Hz powerline interference). Data is then normalized using Z-score or Min-Max scaling.
+
+Q7: In continuous ECG data, how do you segment the signal for the MIT-BIH dataset?
+Expected Answer: The historical MIT-BIH pipeline extracted windows centered on reference annotations. A separate beat detector and end-to-end evaluation would be required for continuous recordings.
+
+Q8: How do you handle class imbalance in medical datasets like PTB-XL, where normal ECGs vastly outnumber rare pathologies?
+Expected Answer: Using weighted loss functions (e.g., Weighted Cross-Entropy), oversampling minority classes (SMOTE), undersampling majority classes, or utilizing focal loss to force the network to focus on harder, rarer pathological examples.
+
+--------------------------------------------------------------------------------
+3. Advanced Level (In-Depth Technical & Deployment)
+--------------------------------------------------------------------------------
+
+Q9: For a 12-lead ECG, your network input is a 2D matrix (12 x N samples). Should the 1D convolutions act across the time dimension for each lead independently, or across all leads simultaneously?
+Expected Answer: Standard 1D CNNs in PyTorch (nn.Conv1d) treat the 12 leads as "channels" and convolve across the time dimension. This allows the filters to learn spatial correlations between the 12 leads simultaneously at any given time step, matching the clinical reality that all leads view the exact same electrical event from different angles.
+
+Q10: When serving PyTorch models via a Flask API, what are the bottlenecks, and how would you measure inference latency?
+Expected Answer: Measure request parsing, validation, preprocessing, and model execution on the target hardware. Report the input shape, device, concurrency, warm-up, and latency percentiles. End-to-end latency has not been measured.
+
+Q11: Why is a Bidirectional LSTM (BiLSTM) better than a standard LSTM for this problem? Is there a drawback when deploying it for live real-time monitoring?
+Expected Answer: A BiLSTM reads the time series forwards and backwards, understanding waveform context based on varying previous and future states within the sequence. However, BiLSTMs require the entire target sequence to be strictly present before inference. Thus, they cannot be used for true sample-by-sample live stream monitoring with zero latency.
+
+Q12: If a doctor uploads a CSV from an Apple Watch (single lead) to your PTB-XL model (trained on 12 leads), what happens, and how do you handle it?
+Expected Answer: A single-lead waveform cannot supply the PTB-XL model's 12 input leads. The project has no validated wearable workflow.
+
+--------------------------------------------------------------------------------
+4. Data Validation, Edge Cases & Robustness
+--------------------------------------------------------------------------------
+
+Q13: How do you ensure there is no "data leakage" when splitting datasets into training and testing sets?
+Expected Answer: Use a patient-disjoint split, retain record and beat provenance, and check that repeated excerpts or overlapping windows cannot cross partitions. The historical MIT-BIH split failed those checks.
+
+Q14: An accuracy of 99% on an ECG dataset might actually be a terrible model. Why? What metrics should you use instead?
+Expected Answer: Medical datasets are severely imbalanced. A model predicting "Normal" 100% of the time on a dataset with 99% normal cases achieves 99% accuracy but misses every single disease. I use Precision, Recall (Sensitivity), F1-Score, and ROC-AUC curves instead.
+
+Q15: What is the difference between multi-class and multi-label classification, and which applies to PTB-XL?
+Expected Answer: Multi-class assigns exactly one category per input. Multi-label allows multiple categories simultaneously. PTB-XL is a multi-label classification system because a single patient could concurrently have an Infarction and Hypertrophy. This requires a Sigmoid activation instead of Softmax, and Binary Cross-Entropy loss.
+
+Q16: Right now, this runs on a local Flask server. If 1,000 hospitals hit your API simultaneously, how would you redesign the architecture for scale?
+Expected Answer: Decouple the frontend from the backend. Move inference to an asynchronous microservice (FastAPI or TorchServe). Use a message queue (RabbitMQ/Kafka) to queue up inference tasks alongside auto-scaling server groups based on compute utilization to avoid dropping requests.
+
+--------------------------------------------------------------------------------
+5. Project Metrics & Evaluation (How to present them)
+--------------------------------------------------------------------------------
+
+Q17: What is your model's accuracy, F1 score, recall, and precision?
+Expected Answer: There are no corrected benchmark results yet. Historical MIT-BIH reached 99.25% accuracy and 0.957 macro F1 on a leaked beat split. Historical PTB-XL reached 70.36% accuracy and 0.607 macro F1 on a local split with alphabetical single-label targets. These scores describe the archived experiments only.
+
+--------------------------------------------------------------------------------
+6. Behavioral & Experience (The "Challenge" Question)
+--------------------------------------------------------------------------------
+
+Q18: What was the biggest challenge you faced during development, and how did you solve it?
+Expected Answer: The audit reconstructed the historical MIT-BIH cache and confirmed that all subjects appeared in every partition. A short comparison showed sensitivity to the split. It did not establish fully trained unseen-patient performance. See REMEDIATION.md for the reconstruction and the pending work.
+
+--------------------------------------------------------------------------------
+7. Project Motivation & Real-World Application
+--------------------------------------------------------------------------------
+
+Q19: Why did you make this project? What is the real-world application?
+Expected Answer: This is an education and research prototype for evaluating ECG models on public datasets. Use as a clinical screening, referral, or triage tool would require independent evaluation and supporting evidence.
+
+--------------------------------------------------------------------------------
+8. Data Pipeline & Signal Processing
+--------------------------------------------------------------------------------
+
+Q20: How do you convert raw ECG signals into a format the model can understand?
+Expected Answer: In the historical upload path, the server parsed arrays and standardized each lead, and both models applied softmax. Training and inference did not share an enforced sampling-rate, duration, or lead contract. See REMEDIATION.md for the replacement pipeline.
+
+Q21: Where does the JSON response go after Flask returns it?
+Expected Answer: The planned interface will display structured research outputs. A score should only be described as a calibrated probability if its calibration is measured under the relevant protocol.
+
+--------------------------------------------------------------------------------
+9. Future Scope & Improvements
+--------------------------------------------------------------------------------
+
+Q22: What is the future scope of this project?
+Expected Answer:
+"There are several directions I plan to take this project forward:
+
+1. Transformer-Based Architecture: Replace or augment the current CNN-BiLSTM models with ECG-specific Transformers (like the approach used in recent papers). Transformers use self-attention mechanisms that can capture both local morphology and long-range dependencies in a single architecture, potentially outperforming both CNNs and LSTMs simultaneously.
+
+2. Real-Time Continuous Monitoring: Currently the system works on pre-recorded ECG segments. A future version could integrate with live wearable devices (Apple Watch, Fitbit) via Bluetooth or API streaming to perform continuous real-time arrhythmia detection with alert notifications.
+
+3. Explainability with Grad-CAM: Add Gradient-weighted Class Activation Mapping to highlight exactly which portion of the ECG waveform (e.g., an elevated ST segment or a widened QRS complex) triggered the model's prediction. This builds clinical trust and makes the tool useful for educational purposes.
+
+4. Federated Learning for Privacy: In a real hospital deployment, patient ECG data cannot leave the hospital due to privacy regulations (HIPAA, GDPR). Federated learning would allow multiple hospitals to collaboratively train a shared model without ever exchanging raw patient data — the model weights travel, not the data.
+
+5. Edge Deployment (Mobile/IoT): Convert the PyTorch model to TensorFlow Lite or ONNX format and deploy it on edge devices like Raspberry Pi or directly on smartphones. This would enable offline ECG classification in remote areas with no internet connectivity.
+
+6. Multi-Modal Fusion: Combine ECG signal data with patient metadata (age, gender, medical history, blood pressure) to improve diagnostic accuracy. A fusion model that considers both the waveform and clinical context would be far more robust than using signals alone.
+
+7. Improving PTB-XL Accuracy: After establishing a corrected multilabel baseline, compare architecture and augmentation choices on validation data and report per-class results.
+
+8. Cloud Deployment with Auto-Scaling: Deploy the application on AWS/GCP using Docker containers with Kubernetes orchestration. This would allow the system to handle thousands of concurrent hospital requests with automatic scaling based on traffic load."
+

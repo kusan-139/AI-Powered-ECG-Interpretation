@@ -1,0 +1,39 @@
+{% extends "project_base.html" %}
+{% block title %}Features · ECG Research{% endblock %}
+{% block description %}Explore the waveform viewer, classification tasks, research scores, and exports in the ECG dashboard.{% endblock %}
+{% block content %}
+<section class="feature-hero wrap" aria-labelledby="features-title">
+  <div class="feature-intro">
+    <h1 id="features-title">Dashboard <em>features.</em></h1>
+    <p class="introduction">Upload an ECG, inspect the individual leads, and save the model output for your research notes.</p>
+  </div>
+  <a class="try-button" href="{{ url_for('serve_index') }}">Try now <span aria-hidden="true">→</span></a>
+</section>
+
+<section class="feature-list wrap" aria-label="Project features">
+  <article>
+    <h2>Two classification tasks</h2>
+    <p>Choose PTB-XL to score a 10-second, 12-lead recording or MIT-BIH to classify one presegmented beat.</p>
+  </article>
+  <article>
+    <h2>Named-lead uploads</h2>
+    <p>Use research ECG CSV or XML. The app checks the declared sample rate, units, lead names, and sample count, then screens for faults such as flat leads and sustained clipping.</p>
+  </article>
+  <article>
+    <h2>Interactive waveform</h2>
+    <p>Move between leads with arrows, zoom into a time interval, pan across the trace, and change the vertical scale in millivolts.</p>
+  </article>
+  <article>
+    <h2>Two result views</h2>
+    <p>Patient view summarizes the research result. Clinical view adds per-label scores and input and checkpoint details.</p>
+  </article>
+  <article>
+    <h2>PDF and JSON exports</h2>
+    <p>Save the result with its request ID, model version, input details, and interpretation limits. Changing the input clears the previous result.</p>
+  </article>
+  <article>
+    <h2>Reproducible evaluation</h2>
+    <p>Study the held-out benchmark with versioned preprocessing, patient-disjoint splits, and calibration fitted on development data. <a href="{{ url_for('serve_landing') }}#benchmarks">Read the benchmark results</a>.</p>
+  </article>
+</section>
+{% endblock %}

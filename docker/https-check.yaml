@@ -1,0 +1,11 @@
+services:
+  web:
+    ports: !reset []
+  edge:
+    network_mode: service:db
+  driver:
+    volumes:
+      - ./docker/https_local.py:/app/https_local.py:ro
+      - webconf:/run/webconf
+      - edgeconf:/run/edgeconf
+    command: ["python", "-m", "tests.docker_https"]

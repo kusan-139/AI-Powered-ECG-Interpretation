@@ -1,0 +1,4 @@
+# Only used after the offline rehearsal and explicit operator activation.
+services:
+  connector:
+    command: ["python", "-m", "gateway", "connect"]
