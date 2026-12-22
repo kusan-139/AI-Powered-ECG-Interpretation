@@ -1,6 +1,6 @@
 # Exercise state transitions on D with a simulated desktop notification sink.
 $ErrorActionPreference='Stop'
-. (Join-Path $PSScriptRoot '../PrivateAlerts.ps1')
+. (Join-Path $PSScriptRoot '../scripts/internal/PrivateAlerts.ps1')
 $dir=(Resolve-Path (Join-Path $PSScriptRoot '../.runtime/tmp')).Path
 if ($dir -notlike 'D:\*') {throw 'Expected D.'}
 $path=Join-Path $dir ('alerts-'+[guid]::NewGuid().ToString('N')+'.json')

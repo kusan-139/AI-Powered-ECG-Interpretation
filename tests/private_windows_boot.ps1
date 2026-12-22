@@ -1,5 +1,5 @@
 $ErrorActionPreference='Stop'
-. (Join-Path $PSScriptRoot '../PrivateBootCheck.ps1')
+. (Join-Path $PSScriptRoot '../scripts/internal/PrivateBootCheck.ps1')
 $before=@{boot=100;record=1;kindRecord=2}
 $current=@{boot=400;record=4;kindRecord=5;kind=0;resume=0}
 $id=[guid]::NewGuid().ToString('N')

@@ -6,7 +6,7 @@ param(
     [Microsoft.PowerShell.Commands.WebRequestSession]$WebSession
 )
 $ErrorActionPreference = 'Stop'
-if (!$WebSession) { $WebSession = & "$PSScriptRoot/../Open-EcgSession.ps1" -BaseUrl $BaseUrl }
+if (!$WebSession) { $WebSession = & "$PSScriptRoot/../scripts/deployment/Open-EcgSession.ps1" -BaseUrl $BaseUrl }
 $catalog = Invoke-RestMethod "$BaseUrl/api/workflow"
 if ($catalog.Count -ne 7 -or @($catalog | Where-Object default).Count -ne 6) {
     throw 'Expected six defaults and one research variant.'

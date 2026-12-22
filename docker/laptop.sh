@@ -8,7 +8,7 @@ case "$action" in engine|build|up|start|status|stop) ;; *) fail "Unknown action.
 unset DOCKER_CONTEXT DOCKER_TLS_VERIFY DOCKER_CERT_PATH COMPOSE_FILE COMPOSE_PROFILES
 export DOCKER_HOST=unix:///var/run/docker.sock
 if [ -n "${WSL_DISTRO_NAME:-}" ]; then
-    test "$WSL_DISTRO_NAME" = ECG-Docker-D || fail "Use Setup-EcgLaptop.ps1 in Windows."
+    test "$WSL_DISTRO_NAME" = ECG-Docker-D || fail "Use scripts/setup/Setup-EcgLaptop.ps1 in Windows."
     case "$PWD" in /mnt/d/*) ;; *) fail "Project must be on D.";; esac
     export DOCKER_CONFIG=/root/.docker
     if ! command -v dockerd >/dev/null || ! docker compose version >/dev/null 2>&1 || ! docker buildx version >/dev/null 2>&1; then

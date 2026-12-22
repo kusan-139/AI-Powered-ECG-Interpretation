@@ -30,7 +30,7 @@ This is a separate option alongside [Cloudflare Access](GATEWAY.md). A shared in
 |---|---|
 | Owner using this project's provisioned Windows computer | Gather the two ngrok values below. Choose **A** for the one-command setup or **B** for each step. Both use the same Docker stack. |
 | Invited visitor following a published link | Follow the [visitor instructions](VISITOR.md). Use a browser and an invitation. You need no server software or provider account. |
-| Someone installing a local copy from the project bundle | Follow [laptop installation](LAPTOP_SETUP.md). A separate local demo runs with `powershell.exe -NoProfile -File .\Setup-EcgLaptop.ps1`. It has no shared accounts or public URL. |
+| Someone installing a local copy from the project bundle | Follow [laptop installation](LAPTOP_SETUP.md). A separate local demo runs with `powershell.exe -NoProfile -File .\scripts\setup\Setup-EcgLaptop.ps1`. It has no shared accounts or public URL. |
 | Another operator publishing their own installation | First obtain the full authorized release, set up [the D-drive Docker engine](LAPTOP_SETUP.md), [verified private image and fixtures](DOCKER.md), and independently provision [database, email, owner MFA and protected Windows settings](OPERATIONS.md). The hosting launcher relies on the original staging layout. The portable demo package alone is insufficient. Do not copy the owner's encrypted files. |
 
 ### What to get and where it goes
@@ -55,7 +55,7 @@ Use the Windows user who owns the installation. Open a private PowerShell termin
 ```powershell
 Set-Location -LiteralPath 'D:\ecg-research'
 $pw = (Resolve-Path .runtime\staging\task-pwsh\pwsh.exe).Path
-Get-Item .\Setup-EcgTunnel.ps1, .\Invoke-EcgNgrok.ps1, .\compose.yaml
+Get-Item .\scripts\setup\Setup-EcgTunnel.ps1, .\scripts\deployment\Invoke-EcgNgrok.ps1, .\compose.yaml
 wsl.exe --list --verbose
 ```
 
@@ -66,7 +66,7 @@ Expect the files above and the `ECG-Docker-D` distribution at version 2. The pro
 **Recommended when you want to save credentials and have the remaining Phase 8B checks performed later.** Run this from the project root.
 
 ```powershell
-& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\Setup-EcgTunnel.ps1
+& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\scripts\setup\Setup-EcgTunnel.ps1
 ```
 
 1. Wait for Prepare, the isolated Docker rehearsal and task verification. The first run can take several minutes. If a check fails the sequence stops.
@@ -86,13 +86,13 @@ After first-time local enrollment expect `True`, only `index.html`, then `False`
 **Offline check only** — no enrollment, no prompts and no public connection. Prepare can download the pinned agent if it is missing.
 
 ```powershell
-& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\Setup-EcgTunnel.ps1 -CheckOnly
+& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\scripts\setup\Setup-EcgTunnel.ps1 -CheckOnly
 ```
 
 **One-command activation for the host** — only after approving remote exposure of the staging service described below. This command runs the same setup, prompts if enrollment is missing, starts Docker and connects ngrok. Successful startup enables future automatic recovery. Vercel upload remains a separate, explicit browser action.
 
 ```powershell
-& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\Setup-EcgTunnel.ps1 -EnableTunnel
+& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\scripts\setup\Setup-EcgTunnel.ps1 -EnableTunnel
 ```
 
 After activation go to [live verification](#4-verify-the-live-hostname-before-sharing) and then [Vercel](#5-connect-vercel). There is no need to configure a second agent. For the equivalent manual sequence use section B.
@@ -107,12 +107,12 @@ Use the original D-drive checkout and the Windows user who owns the existing pri
 
 ```powershell
 $pw = (Resolve-Path .runtime\staging\task-pwsh\pwsh.exe).Path
-& $pw -NoProfile -File .\Invoke-EcgNgrok.ps1 -Action Prepare
-& $pw -NoProfile -File .\Setup-EcgLaptop.ps1 -Action Engine
+& $pw -NoProfile -File .\scripts\deployment\Invoke-EcgNgrok.ps1 -Action Prepare
+& $pw -NoProfile -File .\scripts\setup\Setup-EcgLaptop.ps1 -Action Engine
 wsl.exe -d ECG-Docker-D --exec docker version
 wsl.exe -d ECG-Docker-D --exec docker compose version
-& $pw -NoProfile -File .\Invoke-EcgNgrok.ps1 -Action Check
-& $pw -NoProfile -File .\Invoke-EcgNgrok.ps1 -Action Status
+& $pw -NoProfile -File .\scripts\deployment\Invoke-EcgNgrok.ps1 -Action Check
+& $pw -NoProfile -File .\scripts\deployment\Invoke-EcgNgrok.ps1 -Action Status
 ```
 
 - Prepare uses the [official Linux amd64 download](https://ngrok.com/download/linux) in `.runtime\docker\ngrok` on D. The pinned build is 3.39.16. Prepare checks the downloaded archive and binary against the recorded SHA-256 values. The official stable download can change. If a new version appears, verify the release and update pins deliberately before repeating the checks.
@@ -127,7 +127,7 @@ Use the hostname and token from the same ngrok account described above. Run Conf
 ```powershell
 $pw = (Resolve-Path .runtime\staging\task-pwsh\pwsh.exe).Path
 $domain = Read-Host 'Your assigned ngrok hostname only'
-& $pw -NoProfile -File .\Invoke-EcgNgrok.ps1 -Action Configure -Hostname $domain
+& $pw -NoProfile -File .\scripts\deployment\Invoke-EcgNgrok.ps1 -Action Configure -Hostname $domain
 ```
 
 Save the one-time invitation password printed by Configure in your password manager. The invitation username is `guest`. At this stage no tunnel is open. The hostname, agent credential and random invitation are encrypted together using the current Windows user's DPAPI protection in `.runtime\staging\ngrok\account.dpapi`. The script generates one static page under `.runtime\docker\ngrok\vercel-site`. Reconfiguration after Stop replaces the previous enrollment and rotates the invitation. Do not transfer the Windows credentials or engine disk.
@@ -137,7 +137,7 @@ Save the one-time invitation password printed by Configure in your password mana
 The local Windows task is called **ECG Research - ngrok demo recovery**. To install it on the provisioned host or verify its existing definition run this once.
 
 ```powershell
-& $pw -NoProfile -File .\Invoke-EcgNgrok.ps1 -Action InstallTask
+& $pw -NoProfile -File .\scripts\deployment\Invoke-EcgNgrok.ps1 -Action InstallTask
 Get-ScheduledTaskInfo -TaskName 'ECG Research - ngrok demo recovery'
 ```
 
@@ -146,8 +146,8 @@ It runs as the signed-in Windows user with limited privileges at sign-in and eve
 **The next command will expose the invitation-protected staging service to the internet.** Only run it when the owner has reviewed the staging data, recovery plan, invitation distribution, provider limits and live test scope. Ensure the account's assigned domain has no other active agent.
 
 ```powershell
-& $pw -NoProfile -File .\Invoke-EcgNgrok.ps1 -Action Connect -EnableTunnel
-& $pw -NoProfile -File .\Invoke-EcgNgrok.ps1 -Action Status
+& $pw -NoProfile -File .\scripts\deployment\Invoke-EcgNgrok.ps1 -Action Connect -EnableTunnel
+& $pw -NoProfile -File .\scripts\deployment\Invoke-EcgNgrok.ps1 -Action Status
 ```
 
 Connect checks the local release identity, starts the isolated gateway and supplies settings over standard input to memory-backed mounts. The agent checks the private TLS certificate and invitation challenge before connecting. It explicitly requests the configured HTTPS URL. The first public probe sends no credentials and expects a 401 invitation challenge with the current instance's random identifier. Only a successful start writes the recovery marker. The provider may return a warning, quota page or another error. A failed startup is rolled back. Review the provider dashboard and check the exact domain, authtoken, network and free limits if this happens.
@@ -171,7 +171,7 @@ The account file holds the encrypted token and guest invitation. The optional `E
 
 ```powershell
 $pw = (Resolve-Path .runtime\staging\task-pwsh\pwsh.exe).Path
-& $pw -NoProfile -File .\Test-EcgPublicLink.ps1
+& $pw -NoProfile -File .\scripts\testing\Test-EcgPublicLink.ps1
 ```
 
 With a blank Vercel origin this checks the local export and live ngrok route. The probe checks the gateway instance before sending the guest invitation over HTTPS, refuses redirects and verifies the sign-in page, cookie settings, protected admin route, hidden readiness endpoint and model catalog. It submits no account password or recording.
@@ -182,7 +182,7 @@ Only the staging operator should run this command. It needs an active gateway, t
 
 ```powershell
 $pw = (Resolve-Path .runtime\staging\task-pwsh\pwsh.exe).Path
-& $pw -NoProfile -File .\Test-EcgPublicPredictions.ps1 -TemporaryStagingPatient
+& $pw -NoProfile -File .\scripts\testing\Test-EcgPublicPredictions.ps1 -TemporaryStagingPatient
 ```
 
 The HTTP client downloads the actual public Vercel page, checks every byte against the export, follows the verified anchor, and checks the gateway identity before using the guest invitation. The script creates a randomly named synthetic Patient, signs in with the ordinary form and CSRF tokens, and uploads only the three hash-checked synthetic CSVs. No mail, credential application, doctor approval or feedback is generated. It tests the six PTB-XL defaults and MIT-BIH, including ResNet1D at 500 Hz with height and weight blank. It checks that the Patient cannot see admin, reviews or the optional research mode. It signs out, removes only the matching temporary Patient, and checks for remaining sessions. Avoid interrupting this process. If cleanup cannot be confirmed, investigate the specific `ecg_probe_` staging account before retrying. Never delete by prefix.
@@ -195,13 +195,13 @@ Run the following on the signed-in host after a healthy scheduled ngrok check. T
 
 ```powershell
 $pw = (Resolve-Path .runtime\staging\task-pwsh\pwsh.exe).Path
-& $pw -NoProfile -File .\Test-EcgTunnelBoot.ps1 -Action Arm
+& $pw -NoProfile -File .\scripts\monitoring\Test-EcgTunnelBoot.ps1 -Action Arm
 ```
 
 Save work and choose **Restart** in Windows during the agreed maintenance window. Sign back into the same Windows account. Leave the PC awake and online for up to 20 minutes. Let the existing recovery tasks run automatically. Avoid opening Docker, running Connect or manually triggering the recovery task during observation.
 
 ```powershell
-& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\Test-EcgTunnelBoot.ps1 -Action Status
+& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\scripts\monitoring\Test-EcgTunnelBoot.ps1 -Action Status
 ```
 
 The limited sign-in task **ECG Research - public link restart check** runs once per armed test and does no work after completion. Its private report is `.runtime\staging\ngrok\boot-observation.json`. A pass requires a later full boot, a new healthy agent, and two consecutive successful five-minute recovery checks with fresh heartbeats, the same agent start time and a successful public HTTPS probe at each check. Result archives use `boot-<record>-<armed>.json`. The times are Unix seconds. `waiting` means no confirmed outcome. `needs_review` or `changed_release` requires checking the scheduled task, network, enrollment and deployment before a new test. An ordinary wake or manual agent restart cannot count as a Windows reboot.
@@ -230,14 +230,14 @@ Select-String -LiteralPath .runtime\docker\ngrok\vercel-site\index.html -SimpleM
 ```powershell
 $pw = (Resolve-Path .runtime\staging\task-pwsh\pwsh.exe).Path
 $domain = Read-Host 'The same assigned hostname you configured'
-& $pw -NoProfile -File .\Invoke-EcgNgrok.ps1 -Action Export -Hostname $domain
+& $pw -NoProfile -File .\scripts\deployment\Invoke-EcgNgrok.ps1 -Action Export -Hostname $domain
 ```
 
 3. Sign in to [Vercel](https://vercel.com/login) under your own account and open [Vercel Drop](https://vercel.com/drop). This method publishes your landing page to production. Proceed only after verifying the remote gateway and approving the link for sharing.
 4. In File Explorer open the project folder and navigate into `.runtime\docker\ngrok`. Drag **only the vercel-site folder** onto Vercel Drop. Alternatively choose that folder in your browser. Never upload the ngrok directory, repository, template from `vercel-link`, ZIP, credentials, model files or ECGs.
 5. Pick the team or personal scope and a project name such as `ecg-research-link`. Leave the page as a static site. No build command or environment variables are needed. Click **Deploy**. See [Vercel Drop instructions](https://vercel.com/docs/drop).
 6. When the project is **Ready**, click **Visit**. Open the project's **Settings → Domains** and copy the stable [production domain](https://vercel.com/docs/domains/working-with-domains), for example `https://ecg-research-link.vercel.app`. The exact name may have a suffix. Avoid a dashboard link or a preview-specific build URL.
-   Run `& $pw -NoProfile -File .\Test-EcgPublicLink.ps1 -VercelOrigin 'https://ecg-research-link.vercel.app'` with your actual production URL. The page must match the local export. If it passes, save that HTTPS origin without a trailing slash in `ECG_VERCEL_ORIGIN` in the local `.env`. Future checks without arguments will verify both hosts. No invitation or application credentials go to Vercel.
+   Run `& $pw -NoProfile -File .\scripts\testing\Test-EcgPublicLink.ps1 -VercelOrigin 'https://ecg-research-link.vercel.app'` with your actual production URL. The page must match the local export. If it passes, save that HTTPS origin without a trailing slash in `ECG_VERCEL_ORIGIN` in the local `.env`. Future checks without arguments will verify both hosts. No invitation or application credentials go to Vercel.
 7. Test the production URL in a private browser on another network. Confirm that **Open workspace** goes to your exact ngrok hostname and the invitation prompt appears. If Vercel asks visitors to sign in, review the project's [deployment protection](https://vercel.com/docs/deployment-protection) and team policy. Keep the ngrok invitation and app login enabled.
 8. Share the stable Vercel address, expected ngrok hostname and [visitor instructions](VISITOR.md) with invited testers. Deliver the guest password separately through an approved private channel. Never distribute the agent authtoken.
 9. To update the same non-Git project, sign in to Vercel and drop the replacement folder onto the **existing project**. Dropping it on the general Drop page creates another project. A restart needs no Vercel update while the development hostname stays the same. If it changes, remove the old link first, reconfigure, recheck and publish the new folder.
@@ -260,8 +260,8 @@ $domain = Read-Host 'The same assigned hostname you configured'
 ## 7. Stop, revoke and roll back
 
 ```powershell
-& $pw -NoProfile -File .\Invoke-EcgNgrok.ps1 -Action Stop
-& $pw -NoProfile -File .\Invoke-EcgNgrok.ps1 -Action Status
+& $pw -NoProfile -File .\scripts\deployment\Invoke-EcgNgrok.ps1 -Action Stop
+& $pw -NoProfile -File .\scripts\deployment\Invoke-EcgNgrok.ps1 -Action Status
 Get-Content .runtime\staging\ngrok\watch.json
 ```
 

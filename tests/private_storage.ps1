@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
-. (Join-Path $PSScriptRoot '../PrivateStorage.ps1')
-. (Join-Path $PSScriptRoot '../PrivateAlerts.ps1')
+. (Join-Path $PSScriptRoot '../scripts/internal/PrivateStorage.ps1')
+. (Join-Path $PSScriptRoot '../scripts/internal/PrivateAlerts.ps1')
 foreach ($item in @(
     @{operation='Restore';minimum=1GB}
     @{operation='Rehearsal';minimum=1536MB}

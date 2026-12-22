@@ -1,4 +1,4 @@
-"""Daily staging backups. Run with the limited Windows task via Invoke-EcgBackup.ps1."""
+"""Daily staging backups. Run with the limited Windows task via scripts/backup/Invoke-EcgBackup.ps1."""
 import argparse
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256

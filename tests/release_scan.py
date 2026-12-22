@@ -16,7 +16,7 @@ PATTERNS={k:re.compile(v) for k,v in PATTERNS.items()}
 def scan():
     files = [p for p in ROOT.iterdir() if p.suffix.lower() in (".ps1",".txt",".md",".py")]
     files.extend([ROOT/"Dockerfile",ROOT/"compose.yaml",ROOT/".dockerignore"])
-    for base in ("api","frontend","src","tests","docs","docker","supabase/migrations"):
+    for base in ("api","frontend","src","tests","scripts","docs","docker","supabase/migrations"):
         files.extend(p for p in (ROOT/base).rglob("*") if p.is_file() and "__pycache__" not in p.parts)
     failures=0
     for p in sorted(files):

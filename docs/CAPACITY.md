@@ -32,7 +32,7 @@ The local evidence directory is `.runtime/docker/reports/capacity-20261217-15443
 Run in PowerShell 7 under the project owner on D. The [Docker guide](DOCKER.md) lists the local checkpoints, three upload fixtures and engine prerequisites. For an unchanged, verified image start with Benchmark. For a new image run Build and Verify first. Leave the D-drive engine running and avoid competing workloads during the test.
 
 ```powershell
-& .\Invoke-EcgDocker.ps1 -Action Benchmark
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action Benchmark
 $run = Get-ChildItem .runtime/docker/reports -Directory -Filter 'capacity-*' |
     Sort-Object Name -Descending | Select-Object -First 1
 Get-Content (Join-Path $run.FullName 'summary.json') -Raw | ConvertFrom-Json |

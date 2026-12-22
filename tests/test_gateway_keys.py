@@ -10,7 +10,7 @@ def test_access_key_rotation_and_outage(monkeypatch):
     root = Path(__file__).resolve().parents[1]
     wheel = root / ".runtime/docker/cloudflared/pyjwt.whl"
     if not wheel.is_file():
-        pytest.skip("Use Invoke-EcgGateway.ps1 -Action Prepare to stage PyJWT")
+        pytest.skip("Use scripts/deployment/Invoke-EcgGateway.ps1 -Action Prepare to stage PyJWT")
     from hashlib import sha256
     assert sha256(wheel.read_bytes()).hexdigest() == "42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193"
     monkeypatch.syspath_prepend(str(wheel))

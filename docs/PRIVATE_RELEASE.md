@@ -5,7 +5,7 @@ Use PowerShell 7 from the repository root on D while signed in as the Windows ac
 ## Owner alerts
 
 ```powershell
-& .\Test-EcgHealth.ps1 -ShowAlerts
+& .\scripts\monitoring\Test-EcgHealth.ps1 -ShowAlerts
 Get-Content .runtime/staging/health.json
 Get-ScheduledTaskInfo -TaskName 'ECG Research - Private staging health'
 ```
@@ -33,9 +33,9 @@ The browser test caught a sign-in failure caused by an opaque origin on ordinary
 
 ```powershell
 # First installation only, when the private Playwright folder is absent
-& .\Test-EcgBrowser.ps1 -Install
+& .\scripts\testing\Test-EcgBrowser.ps1 -Install
 # Repeatable test on this machine
-& .\Test-EcgBrowser.ps1
+& .\scripts\testing\Test-EcgBrowser.ps1
 ```
 
 The installer uses the system npm CLI with the existing D-drive Node executable and the pinned lock in `tests/browser`. It places Playwright Core under `.runtime/browser-test` and npm's cache under `.runtime/npm-cache`. The test runs the already-installed Microsoft Edge application with a temporary profile, downloads, cache and temporary database under `.runtime/tmp`. It uses synthetic fixtures and generated accounts in a disposable local PostgreSQL database. It starts Waitress on a temporary loopback port and blocks page requests to other origins. The browser never uses the staging owner's credentials. Check the aggregate evidence in `.runtime/docker/reports/browser-*.json`.
@@ -47,11 +47,11 @@ The browser exercises the benchmark link, ordinary sign-in, pending and patient 
 Run the browser rehearsal first. The release check validates the latest browser result against the policy, test code, package lock, seven checkpoint hashes and required workflow steps. The private report records its digest for local consistency checks.
 
 ```powershell
-& .\Test-EcgRelease.ps1
+& .\scripts\testing\Test-EcgRelease.ps1
 # Also replay the most recent encrypted archive into disposable local PostgreSQL
-& .\Test-EcgRelease.ps1 -Restore
+& .\scripts\testing\Test-EcgRelease.ps1 -Restore
 # Include post-boot task evidence, stable monitoring and the retained Docker image
-& .\Test-EcgRelease.ps1 -Continuity -Restore
+& .\scripts\testing\Test-EcgRelease.ps1 -Continuity -Restore
 ```
 
 Run after a fresh health check. The command inspects HTTPS, runs a local source scan, checks recovery evidence, hashes the seven feedback baselines, checks MIT-BIH benchmark evidence and compares each PTB-XL workflow report on HTTPS with the local verified report. It verifies form response headers on 8091 and HTTPS. The live check never creates an account, uploads data, starts a training job, promotes a model or writes to Supabase. The optional local restore uses the protected backup, checks its contents and removes the temporary PostgreSQL fixture. Preserve enough free space for the drill.
@@ -70,16 +70,16 @@ For the Phase 7F update the earlier local tag is `ecg-research:rollback-7e`. Its
 $old = '.runtime/docker/reports/before-7f'
 $id = wsl.exe -d ECG-Docker-D --exec docker image inspect --format '{{.Id}}' ecg-research:rollback-7e
 if (!$id -or $id -ne (Get-Content "$old/verified-image.txt") -or $id -ne (Get-Content "$old/verified-https.txt" -Head 1)) {throw 'Check rollback identity'}
-& .\Invoke-EcgDocker.ps1 -Action HttpsStop
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action HttpsStop
 # If the manual Docker site is running, stop it too
-& .\Invoke-EcgDocker.ps1 -Action Stop
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action Stop
 wsl.exe -d ECG-Docker-D --exec docker tag ecg-research:rollback-7e ecg-research:phase7a
 if ($LASTEXITCODE) {throw 'Tag change failed'}
 Copy-Item "$old/verified-image.txt","$old/verified-https.txt" -Destination .runtime/docker/reports
-& .\Invoke-EcgDocker.ps1 -Action HttpsStart
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action HttpsStart
 # Only if the manual site was previously in use
-& .\Invoke-EcgDocker.ps1 -Action Start
-& .\Invoke-EcgDocker.ps1 -Action HttpsStatus
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action Start
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action HttpsStatus
 ```
 
 The Docker rollback leaves Windows source, accounts, backups, review history, GPU jobs and model releases unchanged. Repeat browser checks against the intended source before returning a previous version to use. For a model-only rollback, use the owner training dashboard and its versioned release history. Never restore a database to reverse an image or model selection.

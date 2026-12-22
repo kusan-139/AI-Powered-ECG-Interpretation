@@ -8,9 +8,9 @@ This installation uses the existing Supabase project `ecg-research`, database `p
 
 Migration 007 enables the administrative email alias on the existing owner record. Use the associated email or username with the same password and authenticator. App credentials confer no Supabase project membership. Migration 008 adds email verification and recovery.
 
-1. In a private, interactive PowerShell 7 window under the Windows account that provisioned staging, change to the repository root on D and run `.\Show-EcgStagingOwner.ps1`. Avoid terminal recording, transcription and screen sharing. Save the generated password in a password manager. Add the authenticator setup key as a time-based account with SHA-1, six digits and a 30-second period. Close the private window after enrollment.
+1. In a private, interactive PowerShell 7 window under the Windows account that provisioned staging, change to the repository root on D and run `.\scripts\setup\Show-EcgStagingOwner.ps1`. Avoid terminal recording, transcription and screen sharing. Save the generated password in a password manager. Add the authenticator setup key as a time-based account with SHA-1, six digits and a 30-second period. Close the private window after enrollment.
 2. Open [staging sign-in](http://127.0.0.1:8091/signin) on this computer. Enter your provisioned owner username, the password and a fresh authenticator code. Each code works once. Sign-in redirects to the [owner dashboard](http://127.0.0.1:8091/admin). Use the same hostname throughout.
-3. If the web process has stopped, run `.\Start-EcgStaging.ps1` in a separate PowerShell window. Leave it running. Check [readiness](http://127.0.0.1:8091/api/ready). To process approved jobs, run `.\Start-EcgStaging.ps1 -Worker` in another terminal. Automatic batching starts disabled. Stop foreground processes with Ctrl+C.
+3. If the web process has stopped, run `.\scripts\deployment\Start-EcgStaging.ps1` in a separate PowerShell window. Leave it running. Check [readiness](http://127.0.0.1:8091/api/ready). To process approved jobs, run `.\scripts\deployment\Start-EcgStaging.ps1 -Worker` in another terminal. Automatic batching starts disabled. Stop foreground processes with Ctrl+C.
 
 The launcher uses Windows user-bound DPAPI files under the restricted, ignored `.runtime/staging` directory. Keep that directory private. Both the initial password and enrollment key can be recovered by this Windows user. After confirming enrollment and password-manager access, the owner can remove `password.dpapi` to retire local password display. The web service needs `otp.dpapi` for code verification. Use separate managed secrets and a different owner enrollment for production.
 
@@ -21,8 +21,8 @@ The launcher selects `ECG_DB_SCHEMA=ecg_staging` for both services. The web logi
 On this Windows installation, run the following from the repository root in private PowerShell 7. Have your mail provider’s SMTP host, port, verified sender, SMTP username and provider-issued SMTP password ready. Use a credential dedicated to this app. The setup command writes only a Windows user-encrypted configuration to `.runtime/staging/smtp.dpapi`. It does not send mail. Stop the previous staging web process before starting a new instance.
 
 ```powershell
-.\Set-EcgStagingMail.ps1
-.\Start-EcgStaging.ps1
+.\scripts\setup\Set-EcgStagingMail.ps1
+.\scripts\deployment\Start-EcgStaging.ps1
 ```
 
 For a hosted web process, set the five `ECG_SMTP_*` secrets in [service.env.example](service.env.example) using the hosting secret manager. Use certificate-verified implicit TLS on 465 or mandatory STARTTLS on 587. Keep the credentials out of worker and migration environments. Missing configuration returns 503 for code requests. Existing sign-ins remain available. No codes appear on the page, in a URL, or in application logs. The verification code is a 128-bit random value shown as 32 hexadecimal characters. Paste it into the matching form. Requesting a fresh code replaces the previous one for that address and purpose.
@@ -53,7 +53,7 @@ Get-Content .runtime/staging/backups/status.json
 Get-Content .runtime/staging/backups/last-verified.json
 Start-ScheduledTask -TaskName $name
 # To explicitly produce an additional archive in the current cycle
-.\Invoke-EcgBackup.ps1 -ForceBackup
+.\scripts\backup\Invoke-EcgBackup.ps1 -ForceBackup
 ```
 
 Review the last success time as well as the task result. A missing or stale record, a nonzero result, or a run stuck in progress beyond 30 minutes requires investigation. The private `history.jsonl` records attempts. Free space below 1 GiB stops new backups. Failures leave previous verified archives in place. No automatic pruning is enabled. If a process was forcibly terminated, check for a leftover temporary PostgreSQL process or data directory before restarting. Never serve a partially restored database.
@@ -64,8 +64,8 @@ For a new staging installation only, install the matching PostgreSQL binaries wi
 $env:TMP = $env:TEMP = (Resolve-Path .runtime/tmp).Path
 $env:PIP_CACHE_DIR = (Resolve-Path .runtime/pip-cache).Path
 & .\.venv-local\Scripts\python.exe -m pip install --only-binary=:all: --no-deps --target .runtime/pg17 postgresql-binaries==17.11.0
-.\Invoke-EcgBackup.ps1 -Provision
-.\Install-EcgBackupTask.ps1
+.\scripts\backup\Invoke-EcgBackup.ps1 -Provision
+.\scripts\setup\Install-EcgBackupTask.ps1
 ```
 
 To check an existing archive offline, use the filename in the last successful verification record. No Supabase login is required.
@@ -144,7 +144,7 @@ $env:ECG_CANDIDATE_DIR = Join-Path $PWD '.runtime/candidates'
 & $py -m api.serve --port 8080
 ```
 
-The local site is at [ECG Research](http://127.0.0.1:8080). Browser POSTs use the session-bound form token, sent as X-CSRF-Token for API requests. Open-EcgSession.ps1 attaches it after sign-in. Upload CSV or the project XML schema described in README. Keep filenames, example IDs and context de-identified.
+The local site is at [ECG Research](http://127.0.0.1:8080). Browser POSTs use the session-bound form token, sent as X-CSRF-Token for API requests. scripts\deployment\Open-EcgSession.ps1 attaches it after sign-in. Upload CSV or the project XML schema described in README. Keep filenames, example IDs and context de-identified.
 
 ## Credential checks
 
@@ -201,7 +201,7 @@ The scheduled worker uses the provisioning user's limited interactive Windows id
 
 ```powershell
 # Install once from the project root. The task starts immediately and at sign-in.
-& .\Install-EcgWorkerTask.ps1
+& .\scripts\setup\Install-EcgWorkerTask.ps1
 $name = 'ECG Research - Private staging worker'
 Get-ScheduledTask -TaskName $name
 Get-ScheduledTaskInfo -TaskName $name
@@ -210,7 +210,7 @@ Stop-ScheduledTask -TaskName $name
 Start-ScheduledTask -TaskName $name
 ```
 
-For a manual installation use `& .\Start-EcgStaging.ps1 -Worker` without the scheduled task. Disable automatic batching before maintenance. A database advisory lock prevents simultaneous claims. After an interruption, the next poll marks unfinished jobs failed for manual retry. Restores omit the worker check-in and notification outbox. Reconcile approvals, withdrawals, snapshots and candidate files before restarting a restored service. The database backup does not include private model files. Never expose the candidate volume through static routes.
+For a manual installation use `& .\scripts\deployment\Start-EcgStaging.ps1 -Worker` without the scheduled task. Disable automatic batching before maintenance. A database advisory lock prevents simultaneous claims. After an interruption, the next poll marks unfinished jobs failed for manual retry. Restores omit the worker check-in and notification outbox. Reconcile approvals, withdrawals, snapshots and candidate files before restarting a restored service. The database backup does not include private model files. Never expose the candidate volume through static routes.
 
 Start the worker from the project root under a dedicated service identity. Use a process supervisor for restart after machine or service failure.
 
@@ -269,9 +269,9 @@ The saved key in `.runtime/staging/gemini.dpapi` is encrypted for the Windows ac
 
 ```powershell
 # One potentially billable selection using fixed CSV keywords
-& .\Test-EcgGemini.ps1 -Mode Probe
+& .\scripts\testing\Test-EcgGemini.ps1 -Mode Probe
 # Up to three potentially billable selections through the Flask test client
-& .\Test-EcgGemini.ps1 -Mode Integration
+& .\scripts\testing\Test-EcgGemini.ps1 -Mode Integration
 ```
 
 Both default to `gemini-3.1-flash-lite`. To test another supported model, pass `-Model` and its model ID. Integration creates disposable PostgreSQL accounts, checks the owner switch, tests researcher and owner citations and confirms zero provider calls for patient, personal medical and private-data cases. It never changes hosted settings or exposes a listener. If checks fail, inspect the sanitized failure category or test line and check [project limits](https://aistudio.google.com/rate-limit) before repeating. The tests do not measure sustained service availability or establish billing limits.

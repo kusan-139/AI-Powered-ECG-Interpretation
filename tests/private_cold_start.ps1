@@ -1,8 +1,8 @@
 # Exercise the production state transitions with no real Docker or service changes.
 $ErrorActionPreference='Stop'
-. (Join-Path $PSScriptRoot '../PrivateServices.ps1')
-. (Join-Path $PSScriptRoot '../PrivateMonitor.ps1')
-. (Join-Path $PSScriptRoot '../PrivateColdStart.ps1')
+. (Join-Path $PSScriptRoot '../scripts/internal/PrivateServices.ps1')
+. (Join-Path $PSScriptRoot '../scripts/internal/PrivateMonitor.ps1')
+. (Join-Path $PSScriptRoot '../scripts/internal/PrivateColdStart.ps1')
 $base=(Resolve-Path (Join-Path $PSScriptRoot '../.runtime/tmp')).Path
 if ($base -notlike 'D:\*' -or ((Get-Item $base).Attributes -band [IO.FileAttributes]::ReparsePoint)) {throw 'Expected temporary storage on D.'}
 $dir=Join-Path $base ('cold-'+[guid]::NewGuid().ToString('N'))

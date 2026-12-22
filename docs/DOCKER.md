@@ -8,10 +8,10 @@ Use PowerShell 7 as the Windows user who owns the staging settings. Run from the
 
 ```powershell
 Get-PSDrive D
-& .\Invoke-EcgDocker.ps1 -Action Build
-& .\Invoke-EcgDocker.ps1 -Action Verify
-& .\Invoke-EcgDocker.ps1 -Action Start
-& .\Invoke-EcgDocker.ps1 -Action Status
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action Build
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action Verify
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action Start
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action Status
 Invoke-RestMethod -NoProxy http://127.0.0.1:8092/api/ready
 Invoke-RestMethod -NoProxy http://127.0.0.1:8092/api/workflow | ForEach-Object { $_ | Select-Object name,available }
 ```
@@ -48,7 +48,7 @@ Repeat Build and Verify. Preserve the previous release source, lock and checkpoi
 ## Stop or roll back
 
 ```powershell
-& .\Invoke-EcgDocker.ps1 -Action Stop
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action Stop
 Invoke-RestMethod -NoProxy http://127.0.0.1:8091/api/ready
 ```
 

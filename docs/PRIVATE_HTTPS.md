@@ -12,8 +12,8 @@ Run these commands separately with the existing private PowerShell runtime. The 
 
 ```powershell
 $pw = (Resolve-Path .runtime/staging/task-pwsh/pwsh.exe).Path
-& $pw -NoProfile -NonInteractive -File .\Test-EcgLatency.ps1 -ConnectionsOnly
-& $pw -NoProfile -NonInteractive -File .\Test-EcgLatency.ps1
+& $pw -NoProfile -NonInteractive -File .\scripts\testing\Test-EcgLatency.ps1 -ConnectionsOnly
+& $pw -NoProfile -NonInteractive -File .\scripts\testing\Test-EcgLatency.ps1
 ```
 
 The client uses the normal Windows resolver with certificate validation. The connection check requires all ten TLS connections through IPv6 loopback in under 500 ms each. This is a local regression threshold. Reports under `.runtime/docker/reports/localhost-*.json` separate TCP and TLS setup from total response time.
@@ -43,10 +43,10 @@ Use PowerShell 7 from the project on D under the Windows account that owns the s
 
 ```powershell
 Get-PSDrive D
-& .\Invoke-EcgDocker.ps1 -Action HttpsCheck
-& .\Invoke-EcgDocker.ps1 -Action HttpsStart
-& .\Invoke-EcgDocker.ps1 -Action HttpsStatus
-& .\Invoke-EcgDocker.ps1 -Action CheckMail
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action HttpsCheck
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action HttpsStart
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action HttpsStatus
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action CheckMail
 ```
 
 - HttpsCheck uses an isolated network with no published ports, temporary PostgreSQL, test accounts and a separate temporary certificate. It requires the verified app image. The gateway uses a digest-pinned [official NGINX image](https://hub.docker.com/_/nginx). The command validates TLS, cookie flags, roles, direct access denial, CSRF, upload controls, all workflows, attribution and signed feedback. It exercises 120 sequential predictions on a one-second schedule over four authenticated sessions. All eight configurations receive 15 requests each. It also checks server and gateway quotas with retry guidance, recovery and redacted request fields. The test stack and in-memory configuration volumes are removed on exit.
@@ -61,7 +61,7 @@ The two isolated runs on 17 December 2026 completed 120 requests each. In the fi
 Each installation generates a 90-day self-signed server certificate for `localhost` only. Its key is protected with Windows DPAPI under `.runtime/staging/localhost-tls.dpapi`. The public certificate is `.runtime/staging/localhost.crt`. The launcher reuses that identity across restarts. Neither the browser nor Windows trust store is modified. A browser without explicit trust for this certificate may show a certificate warning. Use the exact hostname localhost. Do not ignore certificate warnings or disable TLS validation.
 
 ```powershell
-& .\Invoke-EcgDocker.ps1 -Action HttpsStatus
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action HttpsStatus
 curl.exe --noproxy "*" --cacert .runtime/staging/localhost.crt --silent --show-error --output NUL --write-out "%{http_code}" https://localhost:8443/signin
 ```
 
@@ -71,20 +71,20 @@ The Python check in HttpsStatus is the reference check. If a client cannot use t
 
 The [continuity guide](PRIVATE_CONTINUITY.md) describes the signed local PowerShell dependency, restart exercises and disk limits. Use the provisioning account and the D-drive task runtime for the checks.
 
-See [owner alerts and rollback](PRIVATE_RELEASE.md) for the release procedure, notification behavior and the last 100 incident changes. Run `& .\Test-EcgHealth.ps1 -ShowAlerts` to inspect them locally.
+See [owner alerts and rollback](PRIVATE_RELEASE.md) for the release procedure, notification behavior and the last 100 incident changes. Run `& .\scripts\monitoring\Test-EcgHealth.ps1 -ShowAlerts` to inspect them locally.
 
 From PowerShell 7 at the project root on D, use the same Windows account that provisioned the staging secrets. The existing **ECG Research - Private staging health** task runs every five minutes while that user is signed in. On this machine the opt-in is already enabled. After sign-in, allow one interval plus startup time. The task has a four-minute execution limit. The [cold-start helper](PRIVATE_CONTINUITY.md#phase-7l-unattended-docker-startup) can finish loading the engine and containers while the monitor waits for its next scheduled observation. A sleeping or signed-out computer cannot provide continuous availability.
 
 ```powershell
 # Inspect without starting either app. A warning makes this command fail.
-& .\Test-EcgHealth.ps1 -CheckOnly
+& .\scripts\monitoring\Test-EcgHealth.ps1 -CheckOnly
 Get-Content .runtime/staging/health.json
 Get-ScheduledTaskInfo -TaskName 'ECG Research - Private staging health'
 
 # Before stopping the Windows app for maintenance
-& .\Test-EcgHealth.ps1 -DisableRecovery
+& .\scripts\monitoring\Test-EcgHealth.ps1 -DisableRecovery
 # Resume automatic starts and check now
-& .\Test-EcgHealth.ps1 -EnableRecovery
+& .\scripts\monitoring\Test-EcgHealth.ps1 -EnableRecovery
 ```
 
 The opt-in persists in `.runtime/staging/recovery.enabled`. DisableRecovery keeps monitoring active. CheckOnly suppresses startup for a single check. A file lock prevents concurrent checks. If another check holds it, wait for that run to finish. No second scheduler, downloads, background training or changes to the Windows trust store are needed.
@@ -98,8 +98,8 @@ The task probes the local certificate, sign-in cookie, anonymous admin redirect,
 ## Rollback
 
 ```powershell
-& .\Invoke-EcgDocker.ps1 -Action HttpsStop
-& .\Invoke-EcgDocker.ps1 -Action Status
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action HttpsStop
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action Status
 ```
 
-This removes only the HTTPS containers and their temporary volumes. Staging records, training jobs, checkpoints, the Windows app and the original Docker app stay in place. A manual HttpsStop leaves a private pause marker until a successful manual `& .\Invoke-EcgDocker.ps1 -Action HttpsStart`. Use that pair after changing staging secrets. Rerun HttpsCheck when the image or HTTPS configuration changes. A successful local test gives no evidence of public DNS, managed filtering, remote uptime or denial-of-service capacity.
+This removes only the HTTPS containers and their temporary volumes. Staging records, training jobs, checkpoints, the Windows app and the original Docker app stay in place. A manual HttpsStop leaves a private pause marker until a successful manual `& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action HttpsStart`. Use that pair after changing staging secrets. Rerun HttpsCheck when the image or HTTPS configuration changes. A successful local test gives no evidence of public DNS, managed filtering, remote uptime or denial-of-service capacity.

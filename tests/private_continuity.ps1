@@ -1,5 +1,5 @@
 $ErrorActionPreference='Stop'
-. (Join-Path $PSScriptRoot '../PrivateContinuity.ps1')
+. (Join-Path $PSScriptRoot '../scripts/internal/PrivateContinuity.ps1')
 $dir=Join-Path $PSScriptRoot ('../.runtime/tmp/continuity-'+[guid]::NewGuid().ToString('N'))
 $null=New-Item -ItemType Directory -Path $dir
 $path=Join-Path $dir 'continuity-v2-100.json'

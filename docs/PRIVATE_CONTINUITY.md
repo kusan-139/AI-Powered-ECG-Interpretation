@@ -8,7 +8,7 @@ Save work before restarting. Use the Windows account that provisioned staging. T
 
 ```powershell
 $pw = (Resolve-Path .runtime/staging/task-pwsh/pwsh.exe).Path
-& $pw -NoProfile -NonInteractive -File .\Test-EcgWindowsBoot.ps1 -Arm
+& $pw -NoProfile -NonInteractive -File .\scripts\monitoring\Test-EcgWindowsBoot.ps1 -Arm
 ```
 
 Use **Start → Power → Restart**. Sign back into Windows normally, keep the machine awake and connected to power and the network, and leave Docker and the ECG launchers alone. The provisioning user's sign-in is required. The health task runs every five minutes. Allow about 10–15 minutes for startup, two scheduled observations and verification, longer if the disk is busy.
@@ -17,8 +17,8 @@ Read the private result at `.runtime/staging/windows-boot-watch.json` or use the
 
 ```powershell
 $pw = (Resolve-Path .runtime/staging/task-pwsh/pwsh.exe).Path
-& $pw -NoProfile -NonInteractive -File .\Test-EcgWindowsBoot.ps1
-& $pw -NoProfile -NonInteractive -File .\Test-EcgHealth.ps1 -ShowAlerts
+& $pw -NoProfile -NonInteractive -File .\scripts\monitoring\Test-EcgWindowsBoot.ps1
+& $pw -NoProfile -NonInteractive -File .\scripts\monitoring\Test-EcgHealth.ps1 -ShowAlerts
 ```
 
 The verifier checks for a new Windows kernel startup event and a full boot type. A matching run ID links the scheduled task to the cold-start helper. It requires local engine startup, provisioning, relay and pinned TLS evidence. After two qualifying polls, a separate process runs the private continuity and restore checks. The report records the baseline hash, startup times, task result, release hash and warnings. Only `passed` confirms success. Completed results are archived as `windows-boot-<event>-<armed>.json` under private staging. A waiting state does not establish successful recovery. If verification stops at `needs_review`, inspect the latest private release and health reports. The release check retries at most three times for this baseline. Use `-Observe` to recheck pending evidence without launching services manually.
@@ -35,8 +35,8 @@ Read the private status from the project on D.
 
 ```powershell
 $pw = (Resolve-Path .runtime/staging/task-pwsh/pwsh.exe).Path
-& $pw -NoProfile -NonInteractive -File .\Test-EcgColdStart.ps1
-& $pw -NoProfile -NonInteractive -File .\Test-EcgHealth.ps1 -ShowAlerts
+& $pw -NoProfile -NonInteractive -File .\scripts\testing\Test-EcgColdStart.ps1
+& $pw -NoProfile -NonInteractive -File .\scripts\monitoring\Test-EcgHealth.ps1 -ShowAlerts
 ```
 
 ### Controlled outage rehearsal
@@ -44,21 +44,21 @@ $pw = (Resolve-Path .runtime/staging/task-pwsh/pwsh.exe).Path
 Run this only during an idle maintenance window. It stops private HTTPS and its dedicated Docker daemon, checks that 8443 is closed and leaves recovery to the existing timer. It checks for connected clients and unrelated containers before stopping anything. It leaves the native app and worker running. Do not manually launch Docker or the health task during verification.
 
 ```powershell
-& $pw -NoProfile -NonInteractive -File .\Test-EcgColdStart.ps1 -Exercise
+& $pw -NoProfile -NonInteractive -File .\scripts\testing\Test-EcgColdStart.ps1 -Exercise
 # Wait for the scheduled recovery and two consecutive healthy scheduled observations.
-& $pw -NoProfile -NonInteractive -File .\Test-EcgRelease.ps1 -Continuity -Restore
-& $pw -NoProfile -NonInteractive -File .\Test-EcgColdStart.ps1 -Verify
+& $pw -NoProfile -NonInteractive -File .\scripts\testing\Test-EcgRelease.ps1 -Continuity -Restore
+& $pw -NoProfile -NonInteractive -File .\scripts\testing\Test-EcgColdStart.ps1 -Verify
 ```
 
-The final command joins the offline record, first scheduled attempt, helper timings and latest private release report. A newer scheduled run requires a fresh release check. To suspend future automatic recovery while keeping monitoring active, run `& $pw -NoProfile -NonInteractive -File .\Test-EcgHealth.ps1 -DisableRecovery`. The existing manual HTTPS pause also takes precedence over automatic starts.
+The final command joins the offline record, first scheduled attempt, helper timings and latest private release report. A newer scheduled run requires a fresh release check. To suspend future automatic recovery while keeping monitoring active, run `& $pw -NoProfile -NonInteractive -File .\scripts\monitoring\Test-EcgHealth.ps1 -DisableRecovery`. The existing manual HTTPS pause also takes precedence over automatic starts.
 
 ## Phase 7K monitor deadlines and diagnostics
 
-The existing five-minute Windows task runs the project copy of `Test-EcgHealth.ps1`. A real cold start under disk load exhausted the previous two-minute Windows limit during notification delivery. The four-minute limit leaves a minute before the next trigger. Keep the single-writer lock and overlapping-run suppression. Use the following read-only commands from the project on D.
+The existing five-minute Windows task runs the project copy of `scripts\monitoring\Test-EcgHealth.ps1`. A real cold start under disk load exhausted the previous two-minute Windows limit during notification delivery. The four-minute limit leaves a minute before the next trigger. Keep the single-writer lock and overlapping-run suppression. Use the following read-only commands from the project on D.
 
 ```powershell
 $pw = (Resolve-Path .runtime/staging/task-pwsh/pwsh.exe).Path
-& $pw -NoProfile -NonInteractive -File .\Test-EcgHealth.ps1 -ShowAlerts
+& $pw -NoProfile -NonInteractive -File .\scripts\monitoring\Test-EcgHealth.ps1 -ShowAlerts
 $runs = (Get-Content .runtime/staging/monitor-timing.json -Raw | ConvertFrom-Json).runs
 $runs | Select-Object -Last 6 at, scheduled, result, elapsedMs, stage, timeout
 $runs[-1].durationsMs
@@ -68,7 +68,7 @@ Get-ScheduledTaskInfo -TaskName 'ECG Research - Private staging health' |
 
 The private timing file holds up to 48 runs including manual probes. Each stage transition atomically updates the file. Times are milliseconds on a shared stopwatch. The scheduled startup estimate includes PowerShell launch. `at` is the Unix time at setup. An interrupted run records time through its last transition only. The next invocation marks an unfinished run `interrupted`. Inspect its last stage. A timed-out child records the first expired stage under `timeout`. A completed `alert` can also indicate an operational issue with no deadline failure. Check the alert codes and the Windows result together. Keep this file under the same private ACL as health and backup records.
 
-For a prior installation, run `& $pw -NoProfile -NonInteractive -File .\Test-EcgHealth.ps1 -TaskLimitMinutes 4` once while the task is idle. The command checks the D-drive shell, account, action and schedule before changing the limit and verifies them again afterward. Use `-TaskLimitMinutes 2` to restore the former scheduler setting with the earlier scripts. New installs already use four minutes.
+For a prior installation, run `& $pw -NoProfile -NonInteractive -File .\scripts\monitoring\Test-EcgHealth.ps1 -TaskLimitMinutes 4` once while the task is idle. The command checks the D-drive shell, account, action and schedule before changing the limit and verifies them again afterward. Use `-TaskLimitMinutes 2` to restore the former scheduler setting with the earlier scripts. New installs already use four minutes.
 
 Python loads while Windows checks the service owners. Docker inspection and dashboard delivery each verify the project, image, port and network independently. Each uses one running-container list. Short-lived probes have per-call limits and share the following deadlines in seconds since launch.
 
@@ -98,8 +98,8 @@ After waking the computer, allow two regular scheduled checks. For a short sleep
 
 ```powershell
 $pw = (Resolve-Path .runtime/staging/task-pwsh/pwsh.exe).Path
-& $pw -NoProfile -NonInteractive -File .\Test-EcgHealth.ps1 -ShowAlerts
-& $pw -NoProfile -NonInteractive -File .\Test-EcgRelease.ps1 -Continuity -Restore
+& $pw -NoProfile -NonInteractive -File .\scripts\monitoring\Test-EcgHealth.ps1 -ShowAlerts
+& $pw -NoProfile -NonInteractive -File .\scripts\testing\Test-EcgRelease.ps1 -Continuity -Restore
 ```
 
 If evidence is stale, check the task result and next scheduled time. A missed sample resets the current sequence. After the next ordinary reboot, sign in on AC power and allow the tasks to run without manually starting them. Review the first sample, worker and backup task results and the new report. Sleep recovery alone does not demonstrate automatic recovery from a fresh Windows boot.
@@ -110,11 +110,11 @@ From the repository on D, run the checks in order. Use the prepared PowerShell r
 
 ```powershell
 $pw = (Resolve-Path .runtime/staging/task-pwsh/pwsh.exe).Path
-& $pw -NoProfile -NonInteractive -File .\Test-EcgPrivateSuite.ps1
+& $pw -NoProfile -NonInteractive -File .\scripts\testing\Test-EcgPrivateSuite.ps1
 if ($LASTEXITCODE) { throw 'Review the software test results' }
-& $pw -NoProfile -NonInteractive -File .\Test-EcgBrowser.ps1
+& $pw -NoProfile -NonInteractive -File .\scripts\testing\Test-EcgBrowser.ps1
 if ($LASTEXITCODE) { throw 'Review the isolated browser result' }
-& $pw -NoProfile -NonInteractive -File .\Test-EcgRelease.ps1 -Continuity -Restore
+& $pw -NoProfile -NonInteractive -File .\scripts\testing\Test-EcgRelease.ps1 -Continuity -Restore
 if ($LASTEXITCODE) { throw 'Review private release checks and local alerts' }
 ```
 
@@ -125,10 +125,10 @@ The health task keeps a private journal for each boot. It records the first obse
 For the enhanced release check, allow two successful scheduled runs 240–360 seconds apart. The second must have both services running without another repair. Both must have recovery enabled and the backup check completed. A disk warning alone is allowed. A missing sample, a stale poll, an open reserve alert or an incomplete notification blocks verification. Wait until a poll completes before checking. After a maintenance interruption or a long sleep, allow two more regular polls. To inspect the current boot on the host, run
 
 ```powershell
-. .\PrivateContinuity.ps1
+. .\scripts\internal\PrivateContinuity.ps1
 $boot = (Get-EcgBootContext).boot
 Get-Content ".runtime/staging/continuity-v2-$boot.json" -Raw | ConvertFrom-Json
-& $pw -NoProfile -File .\Test-EcgHealth.ps1 -ShowAlerts
+& $pw -NoProfile -File .\scripts\monitoring\Test-EcgHealth.ps1 -ShowAlerts
 ```
 
 `-Continuity` checks current post-boot task evidence, the local rollback tag, the pinned 24-prediction rehearsal and all three original stage files against the model locks. It uses the previously verified 7F and 7E image pair. A new release needs a reviewed replacement evidence set. The six existing checks still validate source inputs, saved GPU rollback evidence, serving, browser evidence, backup and health. `-Restore` also performs a temporary local restore. Inspect the latest `.runtime/staging/release-*.json` and its referenced post-boot report. Passing all eight private checks gives no public release authorization.
@@ -137,8 +137,8 @@ Get-Content ".runtime/staging/continuity-v2-$boot.json" -Raw | ConvertFrom-Json
 
 ```powershell
 $pw = (Resolve-Path .runtime/staging/task-pwsh/pwsh.exe).Path
-& $pw -NoProfile -NonInteractive -File .\Test-EcgRestart.ps1
-& $pw -NoProfile -NonInteractive -File .\Test-EcgHealth.ps1 -ShowAlerts
+& $pw -NoProfile -NonInteractive -File .\scripts\testing\Test-EcgRestart.ps1
+& $pw -NoProfile -NonInteractive -File .\scripts\monitoring\Test-EcgHealth.ps1 -ShowAlerts
 Get-Content .runtime/staging/health.json
 Get-PSDrive D
 ```
@@ -152,7 +152,7 @@ The GPU job launcher starts at sign-in and currently requires AC power to start.
 Use a maintenance window. Check that the private sites are idle and that no training job is active. This command briefly interrupts the two supervised web services. It runs the normal backup check, verifies listener ownership and refuses an observed active browser connection. It then stops the two supervised services and triggers the existing health task. It leaves the GPU worker running.
 
 ```powershell
-& $pw -NoProfile -NonInteractive -File .\Test-EcgRestart.ps1 -Exercise
+& $pw -NoProfile -NonInteractive -File .\scripts\testing\Test-EcgRestart.ps1 -Exercise
 ```
 
 A passing exercise requires evidence of both starts, service health and current task results. Look for `.runtime/staging/exercise-*.json`. If recovery fails, use the [maintenance guide](PRIVATE_HTTPS.md#automatic-recovery) and check the local alerts. The exercise uses the same exclusive lock as other substantial rehearsals.
@@ -161,7 +161,7 @@ No command here reboots Windows. After a future normal reboot, sign in with the 
 
 ```powershell
 $pw = (Resolve-Path .runtime/staging/task-pwsh/pwsh.exe).Path
-& $pw -NoProfile -NonInteractive -File .\Test-EcgRestart.ps1 -AfterBoot
+& $pw -NoProfile -NonInteractive -File .\scripts\testing\Test-EcgRestart.ps1 -AfterBoot
 ```
 
 This requires a successful exercise from an earlier boot. It checks the Windows boot timestamp, task runs since boot, service state and fresh monitoring before saving `.runtime/staging/afterboot-*.json`. It cannot prove availability during sleep, a network outage or a power failure.
@@ -173,7 +173,7 @@ On 20 December 2026 the first post-boot check found a healthy Docker stack witho
 ## Rollback rehearsal
 
 ```powershell
-& $pw -NoProfile -NonInteractive -File .\Test-EcgRollback.ps1
+& $pw -NoProfile -NonInteractive -File .\scripts\testing\Test-EcgRollback.ps1
 ```
 
 The command needs the running verified 7F gateway, the two retained local Docker images, the exact verification stamps, existing fixtures and the project-local D-drive engine. A new internal Compose network has no published ports. PostgreSQL uses temporary memory storage. Every step starts a fresh web container, temporary gateway configuration and test certificate. The same disposable database is retained during the switch. The driver tests current 7F, retained 7E and restored 7F. It verifies seven PTB-XL configurations and one MIT-BIH prediction each time and compares the pending review fingerprint across all three steps. It checks that no project containers, volumes or networks remain for the unique rehearsal name before reporting success.
@@ -197,9 +197,9 @@ The worker continues sending its idle heartbeat while waiting for space. Pending
 The current installation already has the D-drive runtime. For a new provisioning account with a signed PowerShell 7 installation and private staging folder, run these commands **before** registering new tasks.
 
 ```powershell
-& .\Install-EcgTaskRuntime.ps1 -PrepareOnly
+& .\scripts\setup\Install-EcgTaskRuntime.ps1 -PrepareOnly
 ```
 
-Preparation checks the source signature, available capacity and filesystem redirects, then compares the copies by SHA-256. For an existing installation using the current shell executable, run `& .\Install-EcgTaskRuntime.ps1` from that same shell to migrate existing actions. It exports private task definitions under `.runtime/staging/task-actions-*`, changes just the executable path, and attempts to restore the former actions on a failed migration. It leaves existing processes alone. Check that the queue is idle before restarting a worker. Never stop unrelated Python processes. Recheck task actions and process ancestry after the switch.
+Preparation checks the source signature, available capacity and filesystem redirects, then compares the copies by SHA-256. For an existing installation using the current shell executable, run `& .\scripts\setup\Install-EcgTaskRuntime.ps1` from that same shell to migrate existing actions. It exports private task definitions under `.runtime/staging/task-actions-*`, changes just the executable path, and attempts to restore the former actions on a failed migration. It leaves existing processes alone. Check that the queue is idle before restarting a worker. Never stop unrelated Python processes. Recheck task actions and process ancestry after the switch.
 
 Windows retains its own scheduler registration and system logs. The project-local executable and all project-owned evidence are on D. Keep the task definitions, account keys and runtime directory private. If the local runtime becomes unavailable, inspect the saved task definitions and restore only the affected action to a verified PowerShell 7 executable. Recheck with the readiness command. Off-device recovery and external outage monitoring remain separate requirements.

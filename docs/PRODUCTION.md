@@ -46,11 +46,11 @@ The [Phase 7F private release guide](PRIVATE_RELEASE.md) covers local Windows no
 Private Windows staging records request time, server endpoint name, status and duration only, with five rotating files of approximately 2 MB each. Paths, account identifiers, cookies, tokens, raw inputs and response contents are excluded. Keep logs private. The proxy and provider require separate redaction and retention settings. [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
 
 ```powershell
-& .\Test-EcgHealth.ps1
+& .\scripts\monitoring\Test-EcgHealth.ps1
 Get-ScheduledTaskInfo -TaskName 'ECG Research - Private staging health'
 Get-Content .runtime/staging/health.json
 # Only on a new Windows staging install, after private HTTPS verification
-# & .\Test-EcgHealth.ps1 -Install
+# & .\scripts\monitoring\Test-EcgHealth.ps1 -Install
 ```
 
 See [private recovery](PRIVATE_HTTPS.md#automatic-recovery) for the Windows-only startup policy, certificate checks and manual pause. The existing health task uses the provisioning account and staging schema. Port 8092 and the GPU worker remain independent. The hosted monitor command below uses its own environment and has no Windows recovery behavior.

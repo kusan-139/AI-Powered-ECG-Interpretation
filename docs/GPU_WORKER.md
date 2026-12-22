@@ -6,24 +6,24 @@ Run from the project directory on D using PowerShell 7 as the Windows user who o
 
 ```powershell
 Get-PSDrive D
-& .\Start-EcgStaging.ps1 -CheckWorker
+& .\scripts\deployment\Start-EcgStaging.ps1 -CheckWorker
 Get-ScheduledTask -TaskName 'ECG Research - Private staging worker'
-& .\Invoke-EcgDocker.ps1 -Action HttpsStatus
-& .\Test-EcgHealth.ps1
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action HttpsStatus
+& .\scripts\monitoring\Test-EcgHealth.ps1
 ```
 
 The check verifies CUDA allocation and forward/backward computation using project-local PyTorch, checks the database role, reads aggregate job and cohort counts in a read-only transaction and loads the seven reference checkpoints against their locked identities. It never claims work, acquires the training lock, writes a heartbeat or submits a job. A healthy device can coexist with insufficient training data. A sample-count preview is provisional until the worker validates source bytes, lineage, approvals and official overlap.
 
-The existing scheduled worker starts at logon under the provisioning user. It needs the encrypted worker connection and training key, the project virtual environment and the CUDA overlay. The GPU check runs before polling. No automatic CPU fallback is enabled. For a fresh staging machine use the [operations guide](OPERATIONS.md) and `& .\Install-EcgWorkerTask.ps1` once. For a stopped, already-registered task use `Start-ScheduledTask -TaskName 'ECG Research - Private staging worker'`. Check that no training is active and the previous Python worker has exited before any maintenance restart. The scheduler can keep working with the chat closed while Windows is running and the provisioning user is signed in.
+The existing scheduled worker starts at logon under the provisioning user. It needs the encrypted worker connection and training key, the project virtual environment and the CUDA overlay. The GPU check runs before polling. No automatic CPU fallback is enabled. For a fresh staging machine use the [operations guide](OPERATIONS.md) and `& .\scripts\setup\Install-EcgWorkerTask.ps1` once. For a stopped, already-registered task use `Start-ScheduledTask -TaskName 'ECG Research - Private staging worker'`. Check that no training is active and the previous Python worker has exited before any maintenance restart. The scheduler can keep working with the chat closed while Windows is running and the provisioning user is signed in.
 
-If CUDA cannot create a context, leave jobs unstarted. Check `nvidia-smi`, available Windows memory and any duplicate worker instances. After competing workloads finish, rerun `& .\Start-EcgStaging.ps1 -CheckWorker` separately. A transient driver 208 allocation failure occurred during a standalone probe and cleared on retry. The cause was not established.
+If CUDA cannot create a context, leave jobs unstarted. Check `nvidia-smi`, available Windows memory and any duplicate worker instances. After competing workloads finish, rerun `& .\scripts\deployment\Start-EcgStaging.ps1 -CheckWorker` separately. A transient driver 208 allocation failure occurred during a standalone probe and cleared on retry. The cause was not established.
 
 ## Rehearse in isolation
 
 Complete the [private HTTPS checks](PRIVATE_HTTPS.md) first. Use the verified image and the existing project-local `ECG-Docker-D` engine. The launcher checks the engine and HTTPS identities and does not decrypt live settings for this action.
 
 ```powershell
-& .\Start-EcgStaging.ps1 -RehearseWorker
+& .\scripts\deployment\Start-EcgStaging.ps1 -RehearseWorker
 Get-ChildItem .runtime/docker/reports/gpu-*.json | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 ```
 

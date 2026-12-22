@@ -2,7 +2,7 @@
 
 Use this guide to run a local copy, sign in, upload synthetic ECGs, and shut it down. It covers **x64 Windows with D and WSL 2**. There is also a [Linux route](#linux). For the owner's already configured private installation see [existing installation](#existing-installation). For an internet address see [Vercel and the application URL](VERCEL.md).
 
-**Already built the demo on this PC?** From the project root run `powershell.exe -NoProfile -File .\Setup-EcgLaptop.ps1 -Action Start`. This reuses the existing laptop image without building. If it is already running, use Status instead. For a first installation complete steps 1 and 2, then choose **3A** or **3B**.
+**Already built the demo on this PC?** From the project root run `powershell.exe -NoProfile -File .\start.ps1`. This reuses the existing laptop image without building. If it is already running, use Status instead. For a first installation complete steps 1 and 2, then choose **3A** or **3B**.
 
 ## Choose your destination
 
@@ -40,7 +40,7 @@ The Windows procedure installs **Docker Engine inside WSL 2**. Docker Desktop, a
 
 ## 2. Get the correct project and models
 
-Obtain the matching source and **authorized private inference bundle** from the project maintainer. There is no public download URL supplied here. A source-only download cannot run trained predictions. You do not need to download raw training datasets, fit new models or copy somebody else's Docker disk. Treat checkpoints, per-example prediction files and memberships as restricted research artifacts. Transfer only where authorized by the project and dataset terms.
+A clone of [the project repository](https://github.com/kusan-139/AI-Powered-ECG-Interpretation) includes the inference checkpoints. If you received a separate source-only copy, obtain the matching authorized inference bundle before starting. You do not need to download raw training datasets, fit new models or copy somebody else's Docker disk. Treat checkpoints, per-example prediction files and memberships as restricted research artifacts. Transfer only where authorized by the project and dataset terms.
 
 ### Preparing a copy on the original machine
 
@@ -50,7 +50,7 @@ The maintainer can use the example below from the project root, after reviewing 
 $bundle = 'D:\ECG-laptop-private.tar.gz'
 if (Test-Path -LiteralPath $bundle) { throw 'Choose a fresh archive name.' }
 $parts = @(
-  'Setup-EcgLaptop.ps1','.dockerignore','.gitattributes','Dockerfile','compose.yaml',
+  'setup.ps1','start.ps1','stop.ps1','status.ps1','scripts/setup/Setup-EcgLaptop.ps1','.dockerignore','.gitattributes','Dockerfile','compose.yaml',
   'docker/compose.env','docker/requirements.lock','docker/laptop.sh','docker/laptop.yaml','docker/laptop.py',
   'api','src','frontend','supabase/migrations','examples/synthetic-ecg',
   'runs/ptbxl/workflow-v1','runs/ptbxl/paired-v1','runs/ptbxl/benchmark-v1','runs/mitbih/benchmark-v1',
@@ -85,7 +85,8 @@ Check the layout. The directory should contain `Dockerfile` directly. If the arc
 
 ```text
 D:\ECG\
-  Setup-EcgLaptop.ps1   Dockerfile   compose.yaml   .dockerignore
+  setup.ps1   start.ps1   status.ps1   stop.ps1
+  scripts\setup\Setup-EcgLaptop.ps1   Dockerfile   compose.yaml   .dockerignore
   docker\               api\         frontend\      src\
   supabase\migrations\               examples\synthetic-ecg\
   runs\ptbxl\workflow-v1\lock-with-optional.json
@@ -101,16 +102,16 @@ The paths above are landmarks. Keep **all files** in the four release directorie
 From that root, after the Windows and file prerequisites above, run this in a private PowerShell window.
 
 ```powershell
-powershell.exe -NoProfile -File .\Setup-EcgLaptop.ps1
+powershell.exe -NoProfile -File .\setup.ps1
 ```
 
 This is also the command for a fresh demo after you stop it. It checks D and the model layout, imports a checksum-pinned Alpine distribution if absent, installs the Docker packages as needed, starts the local daemon, builds `ecg-research:laptop`, prepares the temporary database with the repository migrations, starts the restricted web service, tests it and prints the sign-in details. The first build can take several minutes. Keep the terminal open until **Windows loopback check passed**. Then continue to [step 4](#first-login). Do not repeat the manual setup on a running demo.
 
-If Windows blocks scripts, inspect `Get-ExecutionPolicy -List` and review the downloaded code and its digest. On a personal laptop where local scripts are permitted you can use `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`, unblock just the trusted file with `Unblock-File -LiteralPath .\Setup-EcgLaptop.ps1` and run `& .\Setup-EcgLaptop.ps1` in that same window. Respect organization policy. Never disable script checks machine-wide.
+If Windows blocks scripts, inspect `Get-ExecutionPolicy -List` and review the downloaded code and its digest. On a personal laptop where local scripts are permitted you can use `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`, unblock just the trusted file with `Unblock-File -LiteralPath .\scripts\setup\Setup-EcgLaptop.ps1` and run `& .\scripts\setup\Setup-EcgLaptop.ps1` in that same window. Respect organization policy. Never disable script checks machine-wide.
 
 ## 3B. Manual Docker installation and setup
 
-Follow steps 1 and 2, then use this path **instead of** 3A. All commands run in the same normal PowerShell window from the project root. You can perform only the engine steps automatically with `.\Setup-EcgLaptop.ps1 -Action Engine` and skip to step 4 of this section.
+Follow steps 1 and 2, then use this path **instead of** 3A. All commands run in the same normal PowerShell window from the project root. You can perform only the engine steps automatically with `.\scripts\setup\Setup-EcgLaptop.ps1 -Action Engine` and skip to step 4 of this section.
 
 1. Check for `ECG-Docker-D` using `wsl.exe --list --verbose`. If present for this exact folder, skip steps 2 and 3. A machine can only use one distribution under that name per Windows user. If its disk is elsewhere, return to that original path. Never unregister an existing distribution to resolve a name conflict.
 2. For a **new** distribution download the same [Alpine x86-64 mini root filesystem](https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/x86_64/) used by the launcher. Verify the archive and import it as WSL version 2.
@@ -141,7 +142,7 @@ if ($LASTEXITCODE) { throw 'Check the Alpine repository connection.' }
 4. Start Docker and verify the client and server. The project script starts `dockerd` on a local Unix socket and checks the storage device. Expect `linux/x86_64`, `/var/lib/docker` and a recent Compose supporting [`!reset`](https://docs.docker.com/reference/compose-file/merge/).
 
 ```powershell
-& .\Setup-EcgLaptop.ps1 -Action Engine
+& .\scripts\setup\Setup-EcgLaptop.ps1 -Action Engine
 wsl.exe -d ECG-Docker-D --exec docker version
 wsl.exe -d ECG-Docker-D --exec docker compose version
 wsl.exe -d ECG-Docker-D --exec docker info --format '{{.OSType}}/{{.Architecture}} {{.DockerRootDir}}'
@@ -150,15 +151,15 @@ wsl.exe -d ECG-Docker-D --exec docker info --format '{{.OSType}}/{{.Architecture
 5. Build the CPU web image. The Dockerfile installs pinned Python 3.13 dependencies from `docker/requirements.lock` and runs `pip check`. Models stay in read-only mounts. A build does not train or download ECG models.
 
 ```powershell
-& .\Setup-EcgLaptop.ps1 -Action Build
+& .\scripts\setup\Setup-EcgLaptop.ps1 -Action Build
 wsl.exe -d ECG-Docker-D --exec docker image inspect ecg-research:laptop --format '{{.Id}}'
 ```
 
 6. Start the isolated project. This step uses the image from step 5, launches PostgreSQL, installs the schema and generates fresh credentials. It provisions web settings through standard input to a temporary memory mount. Use the project command so the normal web process gets those settings within its 90-second window. Plain `docker compose up` targets another configuration.
 
 ```powershell
-& .\Setup-EcgLaptop.ps1 -Action Start
-& .\Setup-EcgLaptop.ps1 -Action Status
+& .\start.ps1
+& .\status.ps1
 ```
 
 <a id="first-login"></a>
@@ -182,7 +183,7 @@ Keep the supplied `time_s` column and header. Changing the selector does not con
 Use a second PowerShell window at the same project root while the demo is running.
 
 ```powershell
-& .\Setup-EcgLaptop.ps1 -Action Status
+& .\status.ps1
 Invoke-RestMethod http://127.0.0.1:18092/api/ready
 Invoke-RestMethod http://127.0.0.1:18092/api/workflow | ForEach-Object { $_ | Select-Object name,available }
 ```
@@ -191,17 +192,17 @@ Expect `ready`, seven available configurations and two running containers. Healt
 
 | Operation | PowerShell from the root |
 |---|---|
-| End the session, including its temporary database | `& .\Setup-EcgLaptop.ps1 -Action Stop` |
-| Start a new session with the same local image | `& .\Setup-EcgLaptop.ps1 -Action Start` |
-| Rebuild after a source update and run | Stop first, then `powershell.exe -NoProfile -File .\Setup-EcgLaptop.ps1` |
-| Reuse the original PC's previously verified private image for a demo | After Stop on that PC only, `& .\Setup-EcgLaptop.ps1 -UseVerifiedImage` |
+| End the session, including its temporary database | `& .\stop.ps1` |
+| Start a new session with the same local image | `& .\start.ps1` |
+| Rebuild after a source update and run | Stop first, then `powershell.exe -NoProfile -File .\setup.ps1` |
+| Reuse the original PC's previously verified private image for a demo | After Stop on that PC only, `& .\scripts\setup\Setup-EcgLaptop.ps1 -UseVerifiedImage` |
 
 Stop keeps the image, model files, WSL disk and build cache. It acts on the `ecg-laptop` Compose project only. Closing a lid or allowing Windows to sleep can interrupt requests. After power loss run Status, then Stop and Start if stale demo containers remain. Never delete the engine folder, unregister WSL, run system-wide Docker cleanup or change another project’s port to reset the demo.
 
 <a id="existing-installation"></a>
 ## 6. Existing installation and persistent accounts
 
-On the original, already provisioned computer, open PowerShell 7 under its original Windows account in the full checkout. Run `& .\Invoke-EcgDocker.ps1 -Action HttpsStatus`. For regular use open [private HTTPS](https://localhost:8443/signin) using the configured local certificate trust. If stopped, follow [private HTTPS startup and trust checks](PRIVATE_HTTPS.md) and [monitoring and recovery](PRIVATE_CONTINUITY.md). The separate Windows instance uses port 8091. The separate private Docker HTTP service on 8092 is optional and may be stopped. Neither is needed for this demo.
+On the original, already provisioned computer, open PowerShell 7 under its original Windows account in the full checkout. Run `& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action HttpsStatus`. For regular use open [private HTTPS](https://localhost:8443/signin) using the configured local certificate trust. If stopped, follow [private HTTPS startup and trust checks](PRIVATE_HTTPS.md) and [monitoring and recovery](PRIVATE_CONTINUITY.md). The separate Windows instance uses port 8091. The separate private Docker HTTP service on 8092 is optional and may be stopped. Neither is needed for this demo.
 
 For a **new persistent deployment**, use the full repository. Follow [database installation](OPERATIONS.md#fresh-installation-in-a-dedicated-database) in a new authorized environment, including distinct migration, web and worker database roles, the schema choice, an independently provisioned owner with MFA, SMTP and protected signing secrets. Verify registration, recovery and doctor approval in staging. See [production gates](PRODUCTION.md) and the [hosting guide](VERCEL.md). Keep the [GPU worker](GPU_WORKER.md) separate. Do not attach a real database to the demo scripts or reuse its temporary login. The [existing private Docker launcher](DOCKER.md) needs local DPAPI provisioning and test fixtures that are specific to the original environment.
 

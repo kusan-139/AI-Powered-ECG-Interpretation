@@ -8,9 +8,9 @@ Use the full repository on D, the Windows account that owns its registered `ECG-
 
 ```powershell
 $pw = (Resolve-Path .runtime\staging\task-pwsh\pwsh.exe).Path
-& $pw -NoProfile -File .\Invoke-EcgGateway.ps1 -Action Prepare
-& $pw -NoProfile -File .\Invoke-EcgGateway.ps1 -Action Check
-& $pw -NoProfile -File .\Invoke-EcgGateway.ps1 -Action Status
+& $pw -NoProfile -File .\scripts\deployment\Invoke-EcgGateway.ps1 -Action Prepare
+& $pw -NoProfile -File .\scripts\deployment\Invoke-EcgGateway.ps1 -Action Check
+& $pw -NoProfile -File .\scripts\deployment\Invoke-EcgGateway.ps1 -Action Status
 ```
 
 - **Prepare** downloads the Linux x86-64 [cloudflared 2026.12.2 binary](https://github.com/cloudflare/cloudflared/releases/tag/2026.12.2) and [PyJWT 2.15.1 wheel](https://pypi.org/project/PyJWT/2.15.1/) into `.runtime\docker\cloudflared` on D. It verifies each SHA-256 before accepting a file. Existing valid dependencies are reused. Never disable the hash checks. Review updates and change the pins together in the PowerShell and shell launchers and the key test.
@@ -60,7 +60,7 @@ $pw = (Resolve-Path .runtime\staging\task-pwsh\pwsh.exe).Path
 $hostName = 'REPLACE_WITH_YOUR_STAGING_HOSTNAME'
 $team = 'REPLACE_WITH_ACCESS_TEAM_SLUG'
 $aud = 'REPLACE_WITH_APPLICATION_AUD'
-& $pw -NoProfile -File .\Invoke-EcgGateway.ps1 -Action Connect -EnableTunnel -Hostname $hostName -Team $team -Audience $aud
+& $pw -NoProfile -File .\scripts\deployment\Invoke-EcgGateway.ps1 -Action Connect -EnableTunnel -Hostname $hostName -Team $team -Audience $aud
 ```
 
 5. Enter **only** the one-line tunnel credentials JSON at the hidden local prompt. Do not pass it on the command line. The launcher uses the existing user-bound DPAPI web settings, scoped database role and certificate validation. It verifies that the local origin is healthy and refuses a request missing Access credentials before starting the connector. Registration requires the connector's own loopback readiness check. A failed start rolls back this Compose project. Check logs privately and stop if the configuration differs from the approved one.
@@ -79,9 +79,9 @@ Immediately deny access in Cloudflare and remove the hostname's route if one exi
 
 ```powershell
 $pw = (Resolve-Path .runtime\staging\task-pwsh\pwsh.exe).Path
-& $pw -NoProfile -File .\Invoke-EcgGateway.ps1 -Action Stop
-& $pw -NoProfile -File .\Invoke-EcgGateway.ps1 -Action Status
-& $pw -NoProfile -File .\Invoke-EcgDocker.ps1 -Action HttpsStatus
+& $pw -NoProfile -File .\scripts\deployment\Invoke-EcgGateway.ps1 -Action Stop
+& $pw -NoProfile -File .\scripts\deployment\Invoke-EcgGateway.ps1 -Action Status
+& $pw -NoProfile -File .\scripts\deployment\Invoke-EcgDocker.ps1 -Action HttpsStatus
 ```
 
 Stop removes the separate gateway containers and ephemeral volumes. It does not remove DNS records, revoke Cloudflare credentials, restore database changes, erase staging reviews or stop the original local app. Rotate compromised credentials, revoke affected sessions, keep the hostname denied and rerun Check on the restored release before any approved reconnection. To keep the site private, leave the connector stopped.

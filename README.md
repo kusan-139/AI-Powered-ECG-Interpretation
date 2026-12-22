@@ -1,5 +1,18 @@
 # AI-Powered-ECG-Interpretation
 
+## Windows quick start
+
+After the [Windows prerequisites](docs/LAPTOP_SETUP.md), open PowerShell in the project folder on D. The local demo uses synthetic data and an ephemeral Patient account. Choose the command for your current step.
+
+| Action | Command |
+| --- | --- |
+| First setup and launch | `.\setup.ps1` |
+| Start an installed demo | `.\start.ps1` |
+| Inspect the demo | `.\status.ps1` |
+| Stop and discard the demo session | `.\stop.ps1` |
+
+Open [the local demo](http://127.0.0.1:18092/signin) with the credentials printed at startup. On a provisioned private host, use PowerShell 7 and `.\status.ps1 -PrivateHttps` to check port 8443. See the [script guide and scheduled task upgrade](scripts/README.md) for advanced operations.
+
 ## Download the project, models and datasets
 
 Install Git and Python 3.10 or newer for the downloader. Run this single line in a new parent directory on D using PowerShell. It creates `AI-Powered-ECG-Interpretation` and restores every data batch. The application dependencies are installed separately.
@@ -15,26 +28,17 @@ Read the [manual batch instructions and verification steps](docs/DOWNLOAD.md) an
 **Hosting the demo on this Windows PC?** Follow [ngrok enrollment, Docker startup and Vercel Drop](docs/NGROK.md). From the project root, the following single command checks the local stack, saves credentials at a hidden prompt on first use, and prepares the static page. Public activation is a separate opt-in.
 
 ```powershell
-& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\Setup-EcgTunnel.ps1
+& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\scripts\setup\Setup-EcgTunnel.ps1
 ```
 
 **Opening an invitation?** Follow the [visitor sign-in and sample upload guide](docs/VISITOR.md). Visitors need only a browser and their invitation and ECG account.
 
-**Phase 8B · [Free ngrok HTTPS, automatic startup and Vercel](docs/NGROK.md)** — The original D-drive installation can run an isolated end-to-end rehearsal with `& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\Invoke-EcgNgrok.ps1 -Action Check`. The separate Windows recovery task stays inactive until explicit activation. The offline test never publishes the app. Use only synthetic ECGs and test accounts for this demonstration.
+**Phase 8B · [Free ngrok HTTPS, automatic startup and Vercel](docs/NGROK.md)** — The original D-drive installation can run an isolated end-to-end rehearsal with `& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\scripts\deployment\Invoke-EcgNgrok.ps1 -Action Check`. The separate Windows recovery task stays inactive until explicit activation. The offline test never publishes the app. Use only synthetic ECGs and test accounts for this demonstration.
 
-Once connected, follow the [private credential index and live HTTPS checks](docs/NGROK.md#local-credential-index-and-repeatable-https-check). Run `& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\Test-EcgPublicLink.ps1` to check the invitation, sign-in page and model availability. Add the verified production origin to the local index to include the Vercel page.
+Once connected, follow the [private credential index and live HTTPS checks](docs/NGROK.md#local-credential-index-and-repeatable-https-check). Run `& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\scripts\testing\Test-EcgPublicLink.ps1` to check the invitation, sign-in page and model availability. Add the verified production origin to the local index to include the Vercel page.
 
-**Phase 8A · [Docker gateway and Cloudflare Tunnel](docs/GATEWAY.md)** — Run the isolated offline check on the original D-drive installation with `& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\Invoke-EcgGateway.ps1 -Action Check`. No public route is configured. This check does not need a domain or Cloudflare credentials.
+**Phase 8A · [Docker gateway and Cloudflare Tunnel](docs/GATEWAY.md)** — Run the isolated offline check on the original D-drive installation with `& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\scripts\deployment\Invoke-EcgGateway.ps1 -Action Check`. No public route is configured. This check does not need a domain or Cloudflare credentials.
 
-## Start here on a new laptop
-
-Read the [Docker installation and setup guide](docs/LAPTOP_SETUP.md) for Windows prerequisites, the authorized model bundle, manual steps, sign-in, sample uploads, troubleshooting and Linux instructions. With WSL 2 ready and the complete project on D, run this from its root in PowerShell.
-
-```powershell
-powershell.exe -NoProfile -File .\Setup-EcgLaptop.ps1
-```
-
-Open [the local demo](http://127.0.0.1:18092/signin) with the temporary patient login printed at startup. Use only synthetic ECGs. Stop with `& .\Setup-EcgLaptop.ps1 -Action Stop`. To reuse the built image next time run `& .\Setup-EcgLaptop.ps1 -Action Start`.
 
 For a shareable address see [Vercel setup and application hosting](docs/VERCEL.md). Deploy only the separate link page to Vercel. Keep the project, model evidence, .env and backend credentials private. For the original owner's installation see [private HTTPS](docs/PRIVATE_HTTPS.md).
 
@@ -44,46 +48,46 @@ For a shareable address see [Vercel setup and application hosting](docs/VERCEL.m
 
 **Phase 7K scheduled monitoring** records stage timings for the last 48 checks on D. The Windows task runs every five minutes with a four-minute safety limit. See [monitor deadlines and diagnostics](docs/PRIVATE_CONTINUITY.md#phase-7k-monitor-deadlines-and-diagnostics) for the update command and how to verify recovery.
 
-**Phase 7J private HTTPS performance** keeps [localhost](https://localhost:8443/signin) on the same certificate and supports IPv6 and IPv4 loopback. Run `& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\Test-EcgLatency.ps1` from the repository on D for the [connection and actual prediction checks](docs/PRIVATE_HTTPS.md#phase-7j-connection-and-prediction-timings).
+**Phase 7J private HTTPS performance** keeps [localhost](https://localhost:8443/signin) on the same certificate and supports IPv6 and IPv4 loopback. Run `& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\scripts\testing\Test-EcgLatency.ps1` from the repository on D for the [connection and actual prediction checks](docs/PRIVATE_HTTPS.md#phase-7j-connection-and-prediction-timings).
 
-**Phase 7I sleep and restart checks** track the Windows startup event, the latest recorded wake and gaps between scheduled checks. Use `& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\Test-EcgHealth.ps1 -ShowAlerts` to inspect the private history. Review the [wake and restart procedure](docs/PRIVATE_CONTINUITY.md#phase-7i-wake-and-restart-checks) before running release verification.
+**Phase 7I sleep and restart checks** track the Windows startup event, the latest recorded wake and gaps between scheduled checks. Use `& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\scripts\monitoring\Test-EcgHealth.ps1 -ShowAlerts` to inspect the private history. Review the [wake and restart procedure](docs/PRIVATE_CONTINUITY.md#phase-7i-wake-and-restart-checks) before running release verification.
 
 **Phase 7H private verification** records scheduled recovery checks on D and verifies the retained rollback image. From the D-drive repository, run the [isolated software suite and continuity checks](docs/PRIVATE_CONTINUITY.md#phase-7h-verification) in sequence. The enhanced release check needs two healthy scheduled polls, a completed restart exercise from an earlier boot and the original private Windows account.
 
-**Phase 7G private continuity** covers [Docker rollback, restart checks and D-drive safeguards](docs/PRIVATE_CONTINUITY.md). All three scheduled tasks use the signed D-drive PowerShell installation. For a service check run `& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\Test-EcgRestart.ps1`. The retained 7E image has a known browser sign-in issue. Keep the verified 7F web image active.
+**Phase 7G private continuity** covers [Docker rollback, restart checks and D-drive safeguards](docs/PRIVATE_CONTINUITY.md). All three scheduled tasks use the signed D-drive PowerShell installation. For a service check run `& .\.runtime\staging\task-pwsh\pwsh.exe -NoProfile -File .\scripts\testing\Test-EcgRestart.ps1`. The retained 7E image has a known browser sign-in issue. Keep the verified 7F web image active.
 
-**Phase 7F private release** adds [release and rollback checks, Windows alerts and an isolated browser rehearsal](docs/PRIVATE_RELEASE.md). In PowerShell 7 from the D-drive repository, use `& .\Test-EcgHealth.ps1 -ShowAlerts` for local history, `& .\Test-EcgRelease.ps1 -Restore` for release verification with a temporary database restore and `& .\Test-EcgBrowser.ps1` for the synthetic end-to-end UI test. The [private sign-in page](https://localhost:8443/signin) uses a local self-signed certificate.
+**Phase 7F private release** adds [release and rollback checks, Windows alerts and an isolated browser rehearsal](docs/PRIVATE_RELEASE.md). In PowerShell 7 from the D-drive repository, use `& .\scripts\monitoring\Test-EcgHealth.ps1 -ShowAlerts` for local history, `& .\scripts\testing\Test-EcgRelease.ps1 -Restore` for release verification with a temporary database restore and `& .\scripts\testing\Test-EcgBrowser.ps1` for the synthetic end-to-end UI test. The [private sign-in page](https://localhost:8443/signin) uses a local self-signed certificate.
 
 **Phase 7E private recovery** is enabled on this Windows account. While signed in, the existing five-minute health task can start [private HTTPS](https://localhost:8443/signin) and the [Windows app on 8091](http://127.0.0.1:8091/signin). The Docker HTTP site on 8092 stays manual. See [recovery and maintenance](docs/PRIVATE_HTTPS.md#automatic-recovery) before stopping a service. A low-space alert on D keeps the health command at exit code 1 even when the sites work.
 
-**Phase 7D GPU worker** uses Windows CUDA to train reviewed-feedback candidates and the private Docker HTTPS service to evaluate their serving behavior. The [GPU worker guide](docs/GPU_WORKER.md) explains the split, readiness requirements, synthetic rehearsal, and rollback. In PowerShell 7 from the D-drive project, run `& .\Start-EcgStaging.ps1 -CheckWorker` for a read-only check. Run `& .\Start-EcgStaging.ps1 -RehearseWorker` to exercise the isolated queue. Neither command submits jobs to Supabase.
+**Phase 7D GPU worker** uses Windows CUDA to train reviewed-feedback candidates and the private Docker HTTPS service to evaluate their serving behavior. The [GPU worker guide](docs/GPU_WORKER.md) explains the split, readiness requirements, synthetic rehearsal, and rollback. In PowerShell 7 from the D-drive project, run `& .\scripts\deployment\Start-EcgStaging.ps1 -CheckWorker` for a read-only check. Run `& .\scripts\deployment\Start-EcgStaging.ps1 -RehearseWorker` to exercise the isolated queue. Neither command submits jobs to Supabase.
 
 **Phase 7C private HTTPS** is available at [https://localhost:8443/signin](https://localhost:8443/signin) while the TLS stack is running. Use your staging account. The local certificate is self-signed. Read the [private HTTPS guide](docs/PRIVATE_HTTPS.md) for verification, browser trust, startup and rollback. The public site remains disabled.
 
 ```powershell
 # Run from the repository on D in PowerShell 7
-& .\Invoke-EcgDocker.ps1 -Action HttpsStatus
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action HttpsStatus
 # For a new installation, after Build and Verify
-# & .\Invoke-EcgDocker.ps1 -Action HttpsCheck
-# & .\Invoke-EcgDocker.ps1 -Action HttpsStart
+# & .\scripts\deployment\Invoke-EcgDocker.ps1 -Action HttpsCheck
+# & .\scripts\deployment\Invoke-EcgDocker.ps1 -Action HttpsStart
 ```
 
-**Phase 7B capacity checks** use the verified image, a disposable database, and three CPU and RAM limits. Run `& .\Invoke-EcgDocker.ps1 -Action Benchmark` from PowerShell 7 on D. The [capacity report](docs/CAPACITY.md) covers timing, memory, busy responses, and limitations. The existing private web instance stays up.
+**Phase 7B capacity checks** use the verified image, a disposable database, and three CPU and RAM limits. Run `& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action Benchmark` from PowerShell 7 on D. The [capacity report](docs/CAPACITY.md) covers timing, memory, busy responses, and limitations. The existing private web instance stays up.
 
 **Phase 7A Docker** runs on [127.0.0.1 port 8092](http://127.0.0.1:8092/signin) using the existing project-local `ECG-Docker-D` engine. See the [Docker guide](docs/DOCKER.md) for requirements, checks, storage, and rollback. Use PowerShell 7 at the project root on D.
 
 ```powershell
-& .\Invoke-EcgDocker.ps1 -Action Build
-& .\Invoke-EcgDocker.ps1 -Action Verify
-& .\Invoke-EcgDocker.ps1 -Action Start
-& .\Invoke-EcgDocker.ps1 -Action Status
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action Build
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action Verify
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action Start
+& .\scripts\deployment\Invoke-EcgDocker.ps1 -Action Status
 # To take down only the Docker web service
-# & .\Invoke-EcgDocker.ps1 -Action Stop
+# & .\scripts\deployment\Invoke-EcgDocker.ps1 -Action Stop
 ```
 
 If the verified container is already running, use `Status`. For an update, build and verify first, then stop the previous instance and start the new one. The two private web apps share the staging database and browser cookies on 127.0.0.1. Use separate browser profiles when testing both.
 
-**Private staging** is available on [this computer](http://127.0.0.1:8091/signin) when the Windows web process is running. The [owner dashboard](http://127.0.0.1:8091/admin) shows service health, the last check time and five-minute request counts. Run `& .\Test-EcgHealth.ps1` in PowerShell 7 to refresh. The [Phase 6 release guide](docs/PRODUCTION.md) covers HTTPS verification, isolated access, monitoring and rollout gates. Public hosting is still pending.
+**Private staging** is available on [this computer](http://127.0.0.1:8091/signin) when the Windows web process is running. The [owner dashboard](http://127.0.0.1:8091/admin) shows service health, the last check time and five-minute request counts. Run `& .\scripts\monitoring\Test-EcgHealth.ps1` in PowerShell 7 to refresh. The [Phase 6 release guide](docs/PRODUCTION.md) covers HTTPS verification, isolated access, monitoring and rollout gates. Public hosting is still pending.
 
 This project provides a browser dashboard, a prediction API, and a reproducible pipeline for studying two ECG classification tasks. PTB-XL predicts diagnostic superclass annotations for a 10-second ECG. MIT-BIH classifies one presegmented beat. Both are research tools.
 
@@ -224,7 +228,7 @@ Start the service using steps 3 and 4 above. In a second PowerShell 7 window in 
 
 ```powershell
 $url = 'http://127.0.0.1:8080/api/predict_ecg_ptbxl'
-$ecgSession = & .\Open-EcgSession.ps1
+$ecgSession = & .\scripts\deployment\Open-EcgSession.ps1
 $form = @{
     waveform = Get-Item 'runs/phase6-smoke/ptbxl.csv'
     format = 'csv'
@@ -311,7 +315,7 @@ The follow-up study runs in a separate Windows process using project-local packa
 From a PowerShell window in this project, launch or resume the study with the following command. An active worker holds a process lock. If Windows stops the process, re-launching reuses verified completed fits. A partially trained model starts from its original seed. The process needs Windows running and the user signed in. Keep the machine awake while it works.
 
 ```powershell
-.\Start-Fusion.ps1
+.\scripts\training\Start-Fusion.ps1
 $run = 'runs/ptbxl/fusion-v2'
 Get-Content "$run/status.json" -Raw | ConvertFrom-Json
 Get-ChildItem $run -Filter '*.log' | Sort-Object LastWriteTime -Descending | Select-Object -First 1 | Get-Content -Tail 8
@@ -392,7 +396,7 @@ $env:PYTHONPATH = $null
 
 Sign in and open [Project help](http://127.0.0.1:8091/help). Ask one general question at a time about uploads, dataset requirements, model inputs or benchmarks. Follow the cited guide entries for details. Verified researchers and owners also see instructions for their permitted workflows. Keep identifying information, waveform samples, private predictions and medical questions out of chat.
 
-The patient-facing staging site uses local answers. An eligible professional deployment can enable Gemini through the owner dashboard after [server configuration and verification](docs/OPERATIONS.md#optional-professional-gemini-setup). Google receives approved topic words and guide passages only. A provider outage leaves the local guide available. To check the saved Windows key separately, run `& .\Test-EcgGemini.ps1 -Mode Integration` from PowerShell 7. This [private test](docs/OPERATIONS.md#private-windows-verification) makes up to three potentially billable synthetic requests and leaves the site settings unchanged.
+The patient-facing staging site uses local answers. An eligible professional deployment can enable Gemini through the owner dashboard after [server configuration and verification](docs/OPERATIONS.md#optional-professional-gemini-setup). Google receives approved topic words and guide passages only. A provider outage leaves the local guide available. To check the saved Windows key separately, run `& .\scripts\testing\Test-EcgGemini.ps1 -Mode Integration` from PowerShell 7. This [private test](docs/OPERATIONS.md#private-windows-verification) makes up to three potentially billable synthetic requests and leaves the site settings unchanged.
 
 ## Review and retraining
 

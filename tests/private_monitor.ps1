@@ -1,7 +1,7 @@
 # Real disposable probe processes. No live service, dashboard or desktop changes.
 $ErrorActionPreference='Stop'
-. (Join-Path $PSScriptRoot '../PrivateMonitor.ps1')
-. (Join-Path $PSScriptRoot '../PrivateAlerts.ps1')
+. (Join-Path $PSScriptRoot '../scripts/internal/PrivateMonitor.ps1')
+. (Join-Path $PSScriptRoot '../scripts/internal/PrivateAlerts.ps1')
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $base=Join-Path $root '.runtime/tmp'
 if ($base -notlike 'D:\*' -or ((Get-Item $base).Attributes -band [IO.FileAttributes]::ReparsePoint)) {throw 'Expected temporary storage on D.'}

@@ -1,6 +1,6 @@
 # No process or network calls. Exercise the actual recovery branching with fake listeners.
 $ErrorActionPreference='Stop'
-. (Join-Path $PSScriptRoot '../PrivateServices.ps1')
+. (Join-Path $PSScriptRoot '../scripts/internal/PrivateServices.ps1')
 function Assert-EcgPlan($state,$listener,$recover,$paused,$expected) {
     $plan=Get-EcgGatewayPlan $state $listener $recover $paused
     if ($plan -ne $expected) {throw "$state/$listener returned $plan, expected $expected"}

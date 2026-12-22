@@ -25,7 +25,7 @@ image=$(docker image inspect --format '{{.Id}}' ecg-research:phase7a)
 test "$image" = "$(cat "$reports/verified-image.txt")" || { echo "Run private Verify first."; exit 1; }
 identity() {
     docker image inspect --format '{{.Id}}' ecg-research:phase7a
-    sha256sum Invoke-EcgNgrok.ps1 compose.yaml docker/compose.env docker/benchmark.yaml docker/check.yaml docker/https.yaml \
+    sha256sum scripts/deployment/Invoke-EcgNgrok.ps1 compose.yaml docker/compose.env docker/benchmark.yaml docker/check.yaml docker/https.yaml \
         docker/https_local.py docker/staging.yaml docker/ngrok* tests/docker_ngrok.py tests/docker_smoke.py \
         vercel-link/index.html "$binary/ngrok"
 }

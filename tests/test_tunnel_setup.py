@@ -11,7 +11,7 @@ pytestmark = pytest.mark.skipif(not PWSH.is_file(), reason="Needs the D-drive ho
 MANAGER = r"""
 param([string]$Action, [string]$Hostname, [switch]$EnableTunnel)
 $ErrorActionPreference='Stop'
-Set-Location $PSScriptRoot
+Set-Location (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 Add-Content -LiteralPath ./calls.txt -Value $Action
 if ($Action -eq 'Check' -and (Test-Path ./fail)) {throw 'Simulated failed rehearsal'}
 if ($Action -eq 'Configure') {
@@ -29,9 +29,11 @@ if ($Action -eq 'Connect' -and !$EnableTunnel) {throw 'Missing activation'}
 def run_setup(tmp_path):
     if tmp_path.drive.lower() != "d:":
         pytest.skip("Set TEMP, TMP and TMPDIR to the project's .runtime/tmp folder on D.")
-    script = tmp_path / "Setup-EcgTunnel.ps1"
-    shutil.copyfile(ROOT / script.name, script)
-    (tmp_path / "Invoke-EcgNgrok.ps1").write_text(MANAGER, encoding="utf-8")
+    script = tmp_path / "scripts/setup/Setup-EcgTunnel.ps1"
+    script.parent.mkdir(parents=True)
+    (tmp_path / "scripts/deployment").mkdir()
+    shutil.copyfile(ROOT / script.relative_to(tmp_path), script)
+    (tmp_path / "scripts/deployment/Invoke-EcgNgrok.ps1").write_text(MANAGER, encoding="utf-8")
 
     def run(*args, success=True):
         record = tmp_path / "calls.txt"
