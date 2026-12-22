@@ -1,11 +1,16 @@
 ![AI-Powered ECG Interpretation. Synthetic lead II waveform at 500 Hz.](docs/assets/ecg-header.svg)
 
 <p align="center">
+  <strong>Kusan Chakraborty</strong> &nbsp; <a href="https://github.com/kusan-139">@kusan-139</a>
+</p>
+
+<p align="center">
   <a href="#quick-start"><strong>Quick start</strong></a> &nbsp; · &nbsp;
   <a href="#upload-a-sample-ecg">Sample ECGs</a> &nbsp; · &nbsp;
   <a href="#ptb-xl-benchmarks">Benchmarks</a> &nbsp; · &nbsp;
   <a href="#download-all-datasets">Datasets</a> &nbsp; · &nbsp;
-  <a href="#documentation">Documentation</a>
+  <a href="#documentation">Documentation</a> &nbsp; · &nbsp;
+  <a href="#licensing">Licensing</a>
 </p>
 
 Compare three neural networks on the **same 12-lead ECG**, explore which parts of a waveform influenced a score, or classify a single heartbeat. Use the benchmark page to check the evaluation report for the model you selected.
@@ -133,6 +138,22 @@ The downloader checks each file and skips matches. Batches 1–14 restore the so
 
 </details>
 
+## Licensing
+
+**Software and documentation** · Copyright © 2025 Kusan Chakraborty. The [MIT License](https://github.com/kusan-139/AI-Powered-ECG-Interpretation/blob/main/LICENSE) allows you to use, modify, distribute, and sell the software. Include the copyright and permission notices in copies or substantial portions of the software. The software comes without warranty.
+
+**ECG datasets** · Each PhysioNet release has its own attribution requirements.
+
+| Dataset | License |
+| --- | --- |
+| [PTB-XL 1.0.3](https://physionet.org/content/ptb-xl/1.0.3/) | [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) |
+| [MIT-BIH Arrhythmia Database 1.0.0](https://physionet.org/content/mitdb/1.0.0/) | [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/) |
+
+See the [dataset notices](data/NOTICES.md) for author credits, citations, and redistribution details.
+
 ---
 
-[MIT software license](https://github.com/kusan-139/AI-Powered-ECG-Interpretation/blob/main/LICENSE) &nbsp; · &nbsp; [Dataset notices](data/NOTICES.md) &nbsp; · &nbsp; [Verification record](RESEARCH_CHECKLIST.md)
+<p align="center">
+  <strong>Created by Kusan Chakraborty</strong><br>
+  <a href="https://github.com/kusan-139">@kusan-139</a> &nbsp; · &nbsp; <a href="#quick-start">Back to quick start</a>
+</p>
